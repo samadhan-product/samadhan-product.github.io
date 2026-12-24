@@ -187,6 +187,9 @@ def page(
 <head>
 {GTAG}
   <meta charset="UTF-8" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="{esc(description)}" />
   <title>{esc(title)}</title>
@@ -377,6 +380,9 @@ def service_page(svc: dict) -> str:
 <head>
 {GTAG}
   <meta charset="UTF-8" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="{esc(description)}" />
   <title>{esc(title)}</title>
@@ -676,6 +682,9 @@ def case_study_page(cs: dict) -> str:
 <head>
 {GTAG}
   <meta charset="UTF-8" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="{esc(description)}" />
   <title>{esc(title)}</title>
@@ -788,6 +797,9 @@ def redirect_page(old_slug: str, new_slug: str) -> str:
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <meta http-equiv="refresh" content="0; url={target}" />
   <link rel="canonical" href="{canonical}" />
   <title>Redirecting…</title>
