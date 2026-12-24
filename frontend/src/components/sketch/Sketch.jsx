@@ -42,7 +42,7 @@ export function P({ d, delay = 0, dur = 0.8, w = 2, hl = false, className = "" }
 }
 
 /** Dotted connector, revealed along its length by a drawing mask. */
-export function Dots({ d, delay = 0, dur = 1, w = 2.6, gap = 9, hl = false }) {
+export function Dots({ d, delay = 0, dur = 1, w = 2.6, gap = 9, hl = false, flow = false }) {
   const id = `skm${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
     <g>
@@ -59,7 +59,12 @@ export function Dots({ d, delay = 0, dur = 1, w = 2.6, gap = 9, hl = false }) {
         d={d}
         mask={`url(#${id})`}
         strokeWidth={w}
-        style={{ stroke: hl ? HL : "currentColor", strokeDasharray: `0 ${gap}` }}
+        className={flow ? "sk-flow" : undefined}
+        style={{
+          stroke: hl ? HL : "currentColor",
+          strokeDasharray: `0 ${gap}`,
+          "--amb": `${delay + dur}s`
+        }}
       />
     </g>
   );

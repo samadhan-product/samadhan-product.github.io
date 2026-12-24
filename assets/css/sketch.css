@@ -225,3 +225,35 @@
   .sk-btn { font-size: 1.05rem; padding-inline: 1.2em; }
   .sk-btn--ghost { padding-inline: 1.4em; }
 }
+
+/* ── Ambient loops (hero illustration) ─────────────────────────
+   Each starts once its element has drawn in (--amb), pauses off screen
+   via .sk-idle-off, and is switched off for reduced motion. */
+@keyframes sk-flow { to { stroke-dashoffset: -18; } }
+.sk-flow { animation: sk-flow 1.8s linear var(--amb, 0s) infinite; }
+
+@keyframes sk-spin { to { transform: rotate(360deg); } }
+.sk-spin { transform-box: fill-box; transform-origin: center; animation: sk-spin 120s linear var(--amb, 0s) infinite; }
+
+@keyframes sk-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.sk-glow { animation: sk-glow 2.8s ease-in-out var(--amb, 0s) infinite; }
+
+@keyframes sk-sway { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-4deg); } }
+.sk-sway { transform-box: fill-box; transform-origin: 50% 0; animation: sk-sway 6s ease-in-out var(--amb, 0s) infinite; }
+
+@keyframes sk-wiggle { 0%, 100% { transform: rotate(0deg); } 33% { transform: rotate(-3deg); } 66% { transform: rotate(2deg); } }
+.sk-wiggle { transform-box: fill-box; transform-origin: center; animation: sk-wiggle 7s ease-in-out var(--amb, 0s) infinite; }
+
+@keyframes sk-climb { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(4px, -4px); } }
+.sk-climb { animation: sk-climb 3.2s ease-in-out var(--amb, 0s) infinite; }
+
+@keyframes sk-recheck { 0%, 86% { stroke-dashoffset: 0; } 87% { stroke-dashoffset: 1.001; } 100% { stroke-dashoffset: 0; } }
+.sk-recheck { animation: sk-recheck 8s var(--sk-ease) var(--amb, 0s) infinite; }
+
+.sk-idle-off :is(.sk-flow, .sk-spin, .sk-glow, .sk-sway, .sk-wiggle, .sk-climb, .sk-recheck, .sk-bob, .sk-twinkle) {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-flow, .sk-spin, .sk-glow, .sk-sway, .sk-wiggle, .sk-climb, .sk-recheck { animation: none !important; }
+}
