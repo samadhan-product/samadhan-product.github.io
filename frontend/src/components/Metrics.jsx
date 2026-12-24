@@ -1,41 +1,58 @@
-import { useInView, useMotionValue, animate } from "framer-motion";
+import { useInView } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { Section, Heading, Reveal } from "./Reveal";
 import { Arrow, Circle, Draw, P } from "./sketch/Sketch";
 import { profile } from "../data/profile";
 
-/** Counts up the numeric part of values like "₹20M+". */
+const COUNT_MS = 1400;
+
+/**
+ * Counts up the numeric part of values like "₹20M+".
+ * The real value is rendered first and always restored at the end, so a device that
+ * never reports the element in view, or throttles animation frames, still shows the
+ * true number instead of a stuck "0".
+ */
 function AnimatedValue({ value }) {
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-20%" });
-  const mv = useMotionValue(0);
-
-  const match = String(value).match(/^([^\d-]*)([\d.]+)(.*)$/);
-  const prefix = match ? match[1] : "";
-  const num = match ? parseFloat(match[2]) : 0;
-  const suffix = match ? match[3] : "";
+  const inView = useInView(ref, { once: true, amount: 0.5 });
 
   useEffect(() => {
-    if (!inView || !ref.current) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      ref.current.textContent = value;
-      return;
-    }
-    const controls = animate(mv, num, { duration: 1.4, ease: [0.16, 1, 0.3, 1] });
-    const unsub = mv.on("change", (v) => {
-      if (ref.current) ref.current.textContent = `${prefix}${Number.isInteger(num) ? Math.round(v) : v.toFixed(1)}${suffix}`;
-    });
-    return () => {
-      controls.stop();
-      unsub();
+    const el = ref.current;
+    const match = String(value).match(/^([^\d-]*)([\d.]+)(.*)$/);
+    if (!inView || !el || !match) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const [, prefix, digits, suffix] = match;
+    const target = parseFloat(digits);
+    const decimals = (digits.split(".")[1] || "").length;
+    const start = performance.now();
+    let raf = 0;
+
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / COUNT_MS);
+      const eased = 1 - Math.pow(1 - t, 4);
+      el.textContent = t < 1 ? `${prefix}${(target * eased).toFixed(decimals)}${suffix}` : value;
+      if (t < 1) raf = requestAnimationFrame(tick);
     };
-  }, [inView, mv, num, prefix, suffix, value]);
+    raf = requestAnimationFrame(tick);
+    // ponytail: guarantees the final value even if rAF stalls (battery saver, background tab).
+    const done = setTimeout(() => {
+      cancelAnimationFrame(raf);
+      el.textContent = value;
+    }, COUNT_MS + 300);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(done);
+      el.textContent = value;
+    };
+  }, [inView, value]);
 
   return (
     <>
       <span className="sr-only">{value}</span>
       <span ref={ref} aria-hidden="true">
-        {prefix}0{suffix}
+        {value}
       </span>
     </>
   );
