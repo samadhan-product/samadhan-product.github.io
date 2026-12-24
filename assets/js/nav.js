@@ -161,16 +161,30 @@
     meta.insertBefore(a, meta.firstChild);
   }
 
-  function addBoat() {
-    if (document.querySelector('script[src="/assets/js/boat.js"]')) return;
+  function addScript(src) {
+    if (document.querySelector('script[src="' + src + '"]')) return;
     var s = document.createElement("script");
-    s.src = "/assets/js/boat.js";
+    s.src = src;
     document.body.appendChild(s);
   }
 
+  function addSkipLink() {
+    var target = document.querySelector("main, .cg-article-shell, article");
+    if (!target || document.querySelector(".k-skip")) return;
+    if (!target.id) target.id = "main-content";
+    target.setAttribute("tabindex", "-1");
+    var a = document.createElement("a");
+    a.className = "k-skip";
+    a.href = "#" + target.id;
+    a.textContent = "Skip to content";
+    document.body.insertBefore(a, document.body.firstChild);
+  }
+
   function init() {
+    addSkipLink();
     addLinkedIn();
-    addBoat();
+    addScript("/assets/js/boat.js");
+    addScript("/assets/js/knowledge.js");
     markHeading(document.querySelector("main h1, .cg-main h1, h1:not(.site-nav h1)"));
     observe();
   }

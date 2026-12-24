@@ -138,9 +138,9 @@ export function ThoughtLeadership() {
       Doodle: BookDoodle
     },
     {
-      href: "/insights/",
-      title: "Insights",
-      desc: "Essays and notes on AI product strategy, production AI, and transformation.",
+      href: "/blog/",
+      title: "Blog",
+      desc: "Search every chapter and module, pick up where you left off, and save notes for later.",
       Doodle: PencilDoodle
     }
   ];
