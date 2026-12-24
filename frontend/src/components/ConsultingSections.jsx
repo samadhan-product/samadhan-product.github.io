@@ -1,32 +1,41 @@
-import { motion } from "framer-motion";
-import { Section, RevealText } from "./Reveal";
-import MagneticButton from "./MagneticButton";
+import { Section, Heading, Reveal } from "./Reveal";
+import { Draw, P, Circle, SketchButton, Squiggle, ArrowGlyph } from "./sketch/Sketch";
+import { SketchIcon, BookDoodle, PencilDoodle } from "./sketch/Illustrations";
 import { consulting } from "../data/consulting";
 import { profile } from "../data/profile";
 
-const fade = {
-  initial: { opacity: 0, y: 24 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-15%" },
-  transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1] }
-};
+const SERVICE_ICONS = ["roadmap", "agents", "knowledge", "health", "operating", "advisory"];
+
+function NumberMark({ n }) {
+  return (
+    <span className="relative inline-flex h-14 w-16 shrink-0 items-center justify-center font-hand text-2xl font-bold text-sun-ink">
+      <Circle className="absolute inset-0 h-full w-full" />
+      {String(n).padStart(2, "0")}
+    </span>
+  );
+}
+
+function Tick() {
+  return (
+    <Draw viewBox="0 0 24 24" className="mt-1 h-5 w-5 shrink-0">
+      <P d="M3 13C6 15 8 18 9 20C12 13 16 8 21 4" hl w={2.4} dur={0.5} />
+    </Draw>
+  );
+}
 
 export function WhatIBuild() {
   return (
     <Section id="build" label="What I Help Companies Build">
-      <h2 className="font-display text-3xl font-light text-white md:text-5xl">
-        <RevealText text="What I help companies build" as="span" />
-      </h2>
-      <div className="mt-12 grid gap-6 md:grid-cols-2">
-        {consulting.buildItems.map((item) => (
-          <motion.article
-            key={item.title}
-            {...fade}
-            className="border border-white/10 bg-white/[0.02] p-6"
-          >
-            <h3 className="font-display text-xl text-white">{item.title}</h3>
-            <p className="mt-3 font-body text-sm text-white/65 md:text-base">{item.desc}</p>
-          </motion.article>
+      <Heading parts={[{ text: "What I help companies" }, { text: "build", hl: true, under: true }]} />
+      <div className="mt-16 grid gap-x-16 gap-y-14 md:grid-cols-2">
+        {consulting.buildItems.map((item, i) => (
+          <Reveal as="article" key={item.title} delay={(i % 2) * 0.08} className={`flex gap-5 ${i % 2 ? "md:translate-y-10" : ""}`}>
+            <NumberMark n={i + 1} />
+            <div>
+              <h3 className="text-xl font-bold text-ink md:text-2xl">{item.title}</h3>
+              <p className="mt-3 text-base leading-relaxed text-ink/70 md:text-lg">{item.desc}</p>
+            </div>
+          </Reveal>
         ))}
       </div>
     </Section>
@@ -35,32 +44,28 @@ export function WhatIBuild() {
 
 export function LeadershipExpertise() {
   return (
-    <Section id="expertise" label="AI Product Leadership Expertise">
-      <h2 className="font-display text-3xl font-light text-white md:text-5xl">
-        <RevealText text="AI product leadership expertise" as="span" />
-      </h2>
-      <motion.ul {...fade} className="mt-10 grid gap-3 md:grid-cols-2">
-        {consulting.expertise.map((item) => (
-          <li
-            key={item}
-            className="border-t border-white/10 py-4 font-body text-sm text-white/75 md:text-base"
-          >
-            {item}
-          </li>
-        ))}
-      </motion.ul>
-      <p className="mt-8 font-body text-white/60">
-        <a href="/ai-product-leader/" className="text-white underline-offset-4 hover:underline">
-          AI Product Leader
-        </a>
-        {" · "}
-        <a
-          href="/ai-product-management-consultant/"
-          className="text-white underline-offset-4 hover:underline"
-        >
-          AI Product Management Consultant
-        </a>
-      </p>
+    <Section id="expertise" label="AI Product Leadership Expertise" alt>
+      <div className="grid gap-12 md:grid-cols-12">
+        <div className="md:col-span-5">
+          <Heading parts={[{ text: "AI product leadership" }, { text: "expertise", hl: true }]} />
+          <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-lg">
+            <a href="/ai-product-leader/" className="sk-link font-semibold text-ink">
+              AI Product Leader
+            </a>
+            <a href="/ai-product-management-consultant/" className="sk-link font-semibold text-ink">
+              AI Product Management Consultant
+            </a>
+          </p>
+        </div>
+        <ul className="grid gap-x-10 gap-y-6 md:col-span-7 md:grid-cols-2">
+          {consulting.expertise.map((item, i) => (
+            <Reveal as="li" key={item} delay={i * 0.05} className="flex gap-3 text-lg leading-snug text-ink/85">
+              <Tick />
+              <span>{item}</span>
+            </Reveal>
+          ))}
+        </ul>
+      </div>
     </Section>
   );
 }
@@ -69,57 +74,55 @@ export function FeaturedCaseStudies() {
   return (
     <Section id="case-studies" label="Featured Case Studies">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <h2 className="font-display text-3xl font-light text-white md:text-5xl">
-          <RevealText text="Featured case studies" as="span" />
-        </h2>
-        <a
-          href="/case-studies/"
-          className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/50 hover:text-white"
-        >
+        <Heading parts={[{ text: "Featured" }, { text: "case studies", hl: true }]} />
+        <a href="/case-studies/" className="sk-link self-start font-hand text-2xl font-bold text-ink md:self-auto">
           View all →
         </a>
       </div>
-      <div className="mt-10 grid gap-4 md:grid-cols-2">
-        {consulting.caseStudies.map((cs) => (
-          <motion.a
-            key={cs.href}
-            href={cs.href}
-            {...fade}
-            className="group block border border-white/10 p-6 transition-colors hover:border-white/25"
-          >
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/45">
-              {cs.tag}
-            </span>
-            <h3 className="mt-2 font-display text-xl text-white group-hover:text-white">
-              {cs.title}
-            </h3>
-          </motion.a>
+      <ol className="mt-14">
+        {consulting.caseStudies.map((cs, i) => (
+          <Reveal as="li" key={cs.href} delay={i * 0.04}>
+            <a
+              href={cs.href}
+              className="sk-hover group grid grid-cols-[3rem_1fr_auto] items-center gap-4 py-7 md:grid-cols-[5rem_1fr_16rem_auto] md:py-9"
+            >
+              <span className="font-hand text-2xl text-dim">{String(i + 1).padStart(2, "0")}</span>
+              <span>
+                <span className="block font-hand text-[clamp(1.7rem,3.2vw,2.75rem)] font-bold leading-tight text-ink transition-colors group-hover:text-sun-ink">
+                  {cs.title}
+                </span>
+                <span className="mt-1 block text-sm text-dim md:hidden">{cs.tag}</span>
+              </span>
+              <span className="hidden text-base text-dim md:block">{cs.tag}</span>
+              <span className="text-2xl text-ink/70 transition-transform duration-300 group-hover:translate-x-2 group-hover:text-sun-ink">
+                <ArrowGlyph />
+              </span>
+            </a>
+            <Squiggle className="h-3 w-full text-ink/15" />
+          </Reveal>
         ))}
-      </div>
+      </ol>
     </Section>
   );
 }
 
 export function ConsultingServices() {
   return (
-    <Section id="services" label="Consulting Services">
-      <h2 className="font-display text-3xl font-light text-white md:text-5xl">
-        <RevealText text="Consulting services" as="span" />
-      </h2>
-      <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {consulting.services.map((s) => (
-          <motion.a
-            key={s.href}
-            href={s.href}
-            {...fade}
-            className="flex flex-col border border-white/10 p-6 transition-colors hover:border-white/25"
-          >
-            <h3 className="font-display text-lg text-white">{s.title}</h3>
-            <p className="mt-3 flex-1 font-body text-sm text-white/60">{s.desc}</p>
-            <span className="mt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-white/40">
-              Learn more →
-            </span>
-          </motion.a>
+    <Section id="services" label="Consulting Services" alt>
+      <Heading parts={[{ text: "Consulting" }, { text: "services", hl: true, under: true }]} star />
+      <div className="mt-16 grid gap-x-12 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+        {consulting.services.map((s, i) => (
+          <Reveal key={s.href} delay={(i % 3) * 0.08}>
+            <a href={s.href} className="sk-hover group flex h-full flex-col">
+              <SketchIcon name={SERVICE_ICONS[i]} className="h-20 w-20 transition-transform duration-500 group-hover:-rotate-3" />
+              <h3 className="mt-6 font-hand text-3xl font-bold leading-tight text-ink">{s.title}</h3>
+              <p className="mt-3 flex-1 text-base leading-relaxed text-ink/70">{s.desc}</p>
+              <span className="mt-5 inline-flex items-center gap-2 font-hand text-xl font-bold text-sun-ink">
+                <span className="sk-link">Learn more</span>
+                <ArrowGlyph className="transition-transform duration-300 group-hover:translate-x-1.5" />
+              </span>
+            </a>
+          </Reveal>
         ))}
       </div>
     </Section>
@@ -127,66 +130,71 @@ export function ConsultingServices() {
 }
 
 export function ThoughtLeadership() {
+  const items = [
+    {
+      href: "/blog/ai-learning/",
+      title: "AI Learning",
+      desc: "Structured syllabus for product leaders—LLM mechanics, model landscape, RAG, agents.",
+      Doodle: BookDoodle
+    },
+    {
+      href: "/insights/",
+      title: "Insights",
+      desc: "Essays and notes on AI product strategy, production AI, and transformation.",
+      Doodle: PencilDoodle
+    }
+  ];
   return (
     <Section id="thought-leadership" label="Thought Leadership">
-      <h2 className="font-display text-3xl font-light text-white md:text-5xl">
-        <RevealText text="Thought leadership" as="span" />
-      </h2>
-      <div className="mt-10 grid gap-4 md:grid-cols-2">
-        <motion.a
-          href="/blog/ai-learning/"
-          {...fade}
-          className="block border border-white/10 p-8 hover:border-white/25"
-        >
-          <h3 className="font-display text-2xl text-white">AI Learning</h3>
-          <p className="mt-3 font-body text-white/65">
-            Structured syllabus for product leaders—LLM mechanics, model landscape, RAG, agents.
-          </p>
-        </motion.a>
-        <motion.a
-          href="/insights/"
-          {...fade}
-          className="block border border-white/10 p-8 hover:border-white/25"
-        >
-          <h3 className="font-display text-2xl text-white">Insights</h3>
-          <p className="mt-3 font-body text-white/65">
-            Essays and notes on AI product strategy, production AI, and transformation.
-          </p>
-        </motion.a>
+      <Heading parts={[{ text: "Thought" }, { text: "leadership", hl: true }]} />
+      <div className="mt-14 grid gap-14 md:grid-cols-2">
+        {items.map(({ href, title, desc, Doodle }, i) => (
+          <Reveal key={href} delay={i * 0.1}>
+            <a href={href} className="sk-hover group flex gap-6">
+              <Doodle className="h-20 w-24 shrink-0" />
+              <span>
+                <span className="sk-link font-hand text-4xl font-bold text-ink">{title}</span>
+                <span className="mt-3 block text-lg leading-relaxed text-ink/70">{desc}</span>
+              </span>
+            </a>
+          </Reveal>
+        ))}
       </div>
-      <motion.div {...fade} className="mt-6">
-        <a
-          href="/speaking-workshops/"
-          className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/50 hover:text-white"
-        >
+      <Reveal className="mt-12">
+        <a href="/speaking-workshops/" className="sk-link font-hand text-2xl font-bold text-sun-ink">
           Speaking & workshops →
         </a>
-      </motion.div>
+      </Reveal>
     </Section>
   );
 }
 
 export function GeoFaqSection() {
   return (
-    <Section id="faq" label="FAQ">
-      <h2 className="font-display text-3xl font-light text-white md:text-5xl">
-        <RevealText text="Questions leaders ask" as="span" />
-      </h2>
-      <div className="mt-10 space-y-8">
-        {consulting.geoAnswers.map((item) => (
-          <motion.div key={item.q} {...fade} className="border-t border-white/10 pt-6">
-            <h3 className="font-display text-lg text-white">{item.q}</h3>
-            <p className="mt-2 font-body text-white/65">{item.a}</p>
-          </motion.div>
-        ))}
+    <Section id="faq" label="FAQ" alt>
+      <div className="grid gap-12 md:grid-cols-12">
+        <div className="md:col-span-4">
+          <Heading parts={[{ text: "Questions leaders" }, { text: "ask", hl: true, under: true }]} />
+        </div>
+        <div className="space-y-10 md:col-span-8">
+          {consulting.geoAnswers.map((item, i) => (
+            <Reveal key={item.q} delay={i * 0.06}>
+              <h3 className="font-hand text-3xl font-bold text-ink">
+                <span className="mr-2 text-sun-ink" aria-hidden="true">?</span>
+                {item.q}
+              </h3>
+              <p className="mt-2 text-lg leading-relaxed text-ink/75">{item.a}</p>
+            </Reveal>
+          ))}
+          <p className="text-base text-dim">
+            More answers on{" "}
+            <a href="/work-with-me/" className="sk-link font-semibold text-ink">
+              Work With Me
+            </a>{" "}
+            and service pages.
+          </p>
+        </div>
       </div>
-      <p className="mt-10 font-body text-sm text-white/50">
-        More answers on{" "}
-        <a href="/work-with-me/" className="text-white/80 hover:text-white">
-          Work With Me
-        </a>{" "}
-        and service pages.
-      </p>
     </Section>
   );
 }
@@ -194,24 +202,24 @@ export function GeoFaqSection() {
 export function WorkWithMeSection() {
   return (
     <Section id="work-with-me" label="Work With Me">
-      <h2 className="font-display text-[clamp(2.5rem,8vw,6rem)] font-light leading-[0.92] text-white">
-        <RevealText text="Work with me" as="span" className="block" />
-      </h2>
-      <motion.p {...fade} className="mt-8 max-w-2xl font-body text-lg text-white/70">
+      <Heading
+        parts={[{ text: "Work with" }, { text: "me", hl: true, under: true }]}
+        star
+        className="!text-[clamp(3.2rem,9vw,7.5rem)]"
+      />
+      <Reveal as="p" className="mt-8 max-w-2xl text-lg leading-relaxed text-ink/80 md:text-xl">
         Advisory, strategy sprints, and hands-on product leadership for AI initiatives. Share your
         workflow, constraints, and timeline—I respond to serious inquiries within one business day.
-      </motion.p>
-      <motion.div {...fade} className="mt-10 flex flex-wrap gap-4">
-        <MagneticButton href="/work-with-me/" shape="pill" variant="primary">
-          <span>Work With Me</span>
-        </MagneticButton>
-        <MagneticButton href={profile.social.linkedin} shape="pill" variant="ghost">
-          <span>LinkedIn</span>
-        </MagneticButton>
-        <MagneticButton href={profile.social.email} shape="pill" variant="ghost">
-          <span>Email</span>
-        </MagneticButton>
-      </motion.div>
+      </Reveal>
+      <Reveal className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-4">
+        <SketchButton href="/work-with-me/">Work With Me</SketchButton>
+        <SketchButton href={profile.social.linkedin} variant="ghost" arrow={false}>
+          LinkedIn
+        </SketchButton>
+        <SketchButton href={profile.social.email} variant="ghost" arrow={false}>
+          Email
+        </SketchButton>
+      </Reveal>
     </Section>
   );
 }

@@ -1,0 +1,227 @@
+/* Sketchbook design layer — shared by the React homepage and every static page.
+   Tokens are RGB channels so Tailwind can apply opacity (rgb(var(--x) / a)). */
+
+:root,
+[data-theme="dark"] {
+  --sk-bg: 28 29 32;        /* Deep Graphite  #1C1D20 */
+  --sk-bg-alt: 16 17 19;    /* Near Black     #101113 */
+  --sk-surface: 41 43 46;   /* Charcoal       #292B2E */
+  --sk-ink: 242 244 241;    /* Soft Cloud     #F2F4F1 */
+  --sk-muted: 164 167 163;  /* Muted Grey     #A4A7A3 */
+  --sk-hl: 255 201 40;      /* Sunshine       #FFC928 — fills */
+  --sk-hl-ink: 255 201 40;  /* yellow used as text/stroke on the page background */
+  --sk-on-hl: 28 29 32;
+  --sk-grain-blend: overlay;
+  --sk-grain-opacity: 0.09;
+  color-scheme: dark;
+}
+
+/* Paper variant: graphite ink on cloud-white paper. Yellow stays a highlighter
+   fill; yellow text/strokes switch to ochre to keep 4.5:1 contrast. */
+[data-theme="light"] {
+  --sk-bg: 242 244 241;
+  --sk-bg-alt: 232 234 228;
+  --sk-surface: 221 224 218;
+  --sk-ink: 28 29 32;
+  --sk-muted: 85 88 90;
+  --sk-hl: 255 201 40;
+  --sk-hl-ink: 138 100 0;
+  --sk-on-hl: 28 29 32;
+  --sk-grain-blend: multiply;
+  --sk-grain-opacity: 0.06;
+  color-scheme: light;
+}
+
+:root {
+  --sk-hand: "Gaegu", "Schoolbell", "Comic Neue", cursive;
+  --sk-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --sk-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --sk-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Hand-drawn shapes, used as CSS masks so their colour follows the theme. */
+  --sk-blob: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M7 31C5 15 20 6 45 6.5C88 3 139 4.5 168 7C189 9 197 19 195.5 32C194 47 179 55 151 54C111 57.5 60 56 31 54.5C14 53 8.5 43 7 31Z'/%3E%3C/svg%3E");
+  --sk-blob-outline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M9 33C4 17 18 4 47 4.5C90 1.5 141 3 170 6C192 8.5 198.5 21 196 34C193 49 177 57 148 56C108 59 58 57.5 29 56C13 54.5 6 46 7.5 30' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --sk-underline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C60 4.5 140 3.5 205 5.5C240 6.5 270 8 297 6' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --sk-box: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cpath d='M6 9C120 4 260 6 393 4.5C396 100 394 200 396 294C260 297 130 295 5 296.5C3 200 5.5 100 4 12' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+}
+
+/* ── Chalk-paper grain ─────────────────────────────────────── */
+.sk-grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  opacity: var(--sk-grain-opacity);
+  mix-blend-mode: var(--sk-grain-blend);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -0.35'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ── Typography ────────────────────────────────────────────── */
+.sk-hand,
+.font-hand {
+  letter-spacing: -0.03em;
+  word-spacing: -0.06em;
+}
+.sk-hand {
+  font-family: var(--sk-hand);
+  font-weight: 700;
+  line-height: 1.02;
+}
+
+.sk-hl { color: rgb(var(--sk-hl-ink)); }
+
+/* Hand-drawn underline that sketches itself in from the left. */
+.sk-under {
+  position: relative;
+  display: inline-block;
+}
+.sk-under::after {
+  content: "";
+  position: absolute;
+  left: -0.04em;
+  right: -0.04em;
+  bottom: -0.1em;
+  height: 0.22em;
+  background: rgb(var(--sk-hl));
+  -webkit-mask: var(--sk-underline) center / 100% 100% no-repeat;
+  mask: var(--sk-underline) center / 100% 100% no-repeat;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.7s var(--sk-ease) var(--sk-under-delay, 0s);
+}
+.sk-js .sk-under:not(.is-in)::after { clip-path: inset(0 100% 0 0); }
+
+/* ── Buttons: irregular painted blob ───────────────────────── */
+.sk-btn {
+  --sk-btn-fill: rgb(var(--sk-hl));
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 48px;
+  padding: 0.55em 1.55em 0.6em;
+  font-family: var(--sk-hand);
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: rgb(var(--sk-on-hl));
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: transform 0.3s var(--sk-ease-out);
+}
+.sk-btn::before,
+.sk-btn::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background: var(--sk-btn-fill);
+  -webkit-mask: var(--sk-blob) center / 100% 100% no-repeat;
+  mask: var(--sk-blob) center / 100% 100% no-repeat;
+}
+.sk-btn::before { inset: 0; }
+.sk-btn::after {
+  inset: -6px -8px;
+  -webkit-mask-image: var(--sk-blob-outline);
+  mask-image: var(--sk-blob-outline);
+  opacity: 0;
+  transform: rotate(-2deg) scale(0.94);
+  transition: opacity 0.25s ease, transform 0.35s var(--sk-ease-out);
+}
+.sk-btn:hover,
+.sk-btn:focus-visible { transform: rotate(-1.2deg); }
+.sk-btn:hover::after,
+.sk-btn:focus-visible::after { opacity: 1; transform: rotate(-1deg) scale(1); }
+.sk-btn:focus-visible { outline: none; }
+.sk-btn:focus-visible::after { opacity: 1; }
+.sk-btn .sk-arrow { transition: transform 0.3s var(--sk-ease-out); }
+.sk-btn:hover .sk-arrow,
+.sk-btn:focus-visible .sk-arrow { transform: translateX(5px); }
+
+.sk-btn--ghost {
+  --sk-btn-fill: rgb(var(--sk-ink) / 0.85);
+  color: rgb(var(--sk-ink));
+  padding-inline: 1.9em;
+}
+.sk-btn--ghost::before {
+  -webkit-mask-image: var(--sk-blob-outline);
+  mask-image: var(--sk-blob-outline);
+}
+.sk-btn--ghost::after { --sk-btn-fill: rgb(var(--sk-hl)); }
+.sk-btn--sm { min-height: 40px; font-size: 1rem; padding: 0.5em 1.2em 0.55em; }
+
+/* ── Self-drawing SVG strokes ──────────────────────────────── */
+.sk-svg { overflow: visible; }
+.sk-svg :is(path, line, polyline, circle, ellipse) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sk-svg .sk-fill { fill: currentColor; stroke: none; }
+.sk-svg .sk-text { font-family: var(--sk-hand); font-weight: 700; fill: rgb(var(--sk-muted)); stroke: none; }
+
+.sk-p {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+  transition:
+    stroke-dashoffset var(--dur, 0.8s) var(--sk-ease) var(--d, 0s),
+    opacity 0s linear var(--d, 0s);
+}
+.sk-fade {
+  transition: opacity 0.6s ease var(--d, 0s), transform 0.6s var(--sk-ease-out) var(--d, 0s);
+}
+.sk-draw:not(.is-in) .sk-p { stroke-dashoffset: 1.001; opacity: 0; transition: none; }
+.sk-draw:not(.is-in) .sk-fade { opacity: 0; transform: translateY(6px); transition: none; }
+
+/* Redraw an accent stroke on hover/focus of its group. */
+@keyframes sk-redraw { from { stroke-dashoffset: 1.001; } to { stroke-dashoffset: 0; } }
+.sk-hover:is(:hover, :focus-visible, :focus-within) .sk-p--hover { animation: sk-redraw 0.7s var(--sk-ease); }
+
+@keyframes sk-nudge { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(4px, -3px); } }
+.sk-hover:is(:hover, :focus-visible, :focus-within) .sk-nudge { animation: sk-nudge 0.6s var(--sk-ease-out); }
+
+@keyframes sk-twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.12) rotate(8deg); }
+}
+.sk-twinkle { transform-box: fill-box; transform-origin: center; animation: sk-twinkle 4.5s ease-in-out infinite; }
+
+@keyframes sk-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.sk-bob { animation: sk-bob 5s ease-in-out infinite; }
+
+/* Hand-written reveal: each word is "inked" left to right. */
+@keyframes sk-write {
+  from { clip-path: inset(-25% 100% -35% -6%); }
+  to { clip-path: inset(-25% -6% -35% -6%); }
+}
+.sk-paused .sk-write { animation-play-state: paused; }
+.sk-write {
+  display: inline-block;
+  animation: sk-write 0.42s var(--sk-ease) both;
+  animation-delay: calc(var(--w-start, 0s) + var(--i, 0) * 0.075s);
+}
+
+@keyframes sk-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.sk-rise { animation: sk-rise 0.8s var(--sk-ease-out) both; animation-delay: var(--d, 0s); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-draw:not(.is-in) .sk-p,
+  .sk-draw:not(.is-in) .sk-fade,
+  .sk-p,
+  .sk-fade { stroke-dashoffset: 0 !important; opacity: 1 !important; transform: none !important; transition: none !important; }
+  .sk-js .sk-under:not(.is-in)::after { clip-path: inset(0 0 0 0); }
+  .sk-under::after { transition: none; }
+  .sk-write, .sk-rise, .sk-twinkle, .sk-bob { animation: none !important; clip-path: none; }
+  .sk-hover .sk-p--hover, .sk-hover .sk-nudge { animation: none !important; }
+  .sk-btn, .sk-btn::after, .sk-btn .sk-arrow { transition: none; }
+}
+
+@media (max-width: 480px) {
+  .sk-btn { font-size: 1.05rem; padding-inline: 1.2em; }
+  .sk-btn--ghost { padding-inline: 1.4em; }
+}

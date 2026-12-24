@@ -6,9 +6,6 @@ import Experience from "../components/Experience";
 import Projects from "../components/Projects";
 import Skills from "../components/Skills";
 import Contact from "../components/Contact";
-import CustomCursor from "../components/CustomCursor";
-import SmoothScroll from "../components/SmoothScroll";
-import LoadingIntro from "../components/LoadingIntro";
 import {
   WhatIBuild,
   LeadershipExpertise,
@@ -21,11 +18,9 @@ import {
 
 export default function Landing() {
   return (
-    <main className="relative grain" data-testid="landing-root">
-      <LoadingIntro />
-      <SmoothScroll />
-      <CustomCursor />
+    <>
       <Navigation />
+      <main id="main" className="sk-grain relative" data-testid="landing-root">
       <Hero />
       <About />
       <WhatIBuild />
@@ -40,6 +35,7 @@ export default function Landing() {
       <GeoFaqSection />
       <WorkWithMeSection />
       <Contact />
-    </main>
+      </main>
+    </>
   );
 }

@@ -1,106 +1,78 @@
-import { motion } from "framer-motion";
-import MagneticButton from "./MagneticButton";
 import { consulting } from "../data/consulting";
 import { profile } from "../data/profile";
+import { Arrow, SketchButton, Write, Draw, P } from "./sketch/Sketch";
+import { HeroIllustration } from "./sketch/Illustrations";
+
+const HEADLINE = [
+  { text: "AI Product Leader for" },
+  { text: "AI-Native Products, Agentic Workflows", hl: true },
+  { text: "and" },
+  { text: "Product", hl: true },
+  { text: "Transformation", hl: true, under: true }
+];
 
 export default function Hero() {
   return (
-    <section
-      id="top"
-      className="relative flex min-h-[100svh] w-full flex-col overflow-hidden"
-      data-testid="hero-section"
-    >
-      <div className="hero-vignette" aria-hidden="true" />
+    <section id="top" className="relative flex min-h-[100svh] flex-col overflow-hidden" data-testid="hero-section">
+      <div className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-12 px-6 pb-12 pt-28 md:px-12 md:pt-36 lg:grid-cols-12 lg:gap-8">
+        <div className="lg:col-span-7">
+          <p className="sk-rise mb-6 flex items-center gap-3 font-hand text-xl text-dim md:text-2xl" style={{ "--d": "0s" }}>
+            <span data-testid="hero-meta-location">
+              {profile.name} · {profile.location}
+            </span>
+            <Arrow className="h-6 w-12 rotate-12 text-dim" eager />
+          </p>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-6 pt-28 font-mono text-[11px] uppercase tracking-[0.22em] text-white/50 md:px-12 md:pt-32">
-        <span data-testid="hero-meta-location">{profile.location}</span>
-        <span className="hidden md:inline">AI Product Leader · Consultant</span>
-        <span>CONSULTING / 2026</span>
-      </div>
+          <Write
+            as="h1"
+            parts={HEADLINE}
+            star
+            eager
+            start={0.1}
+            className="font-hand text-[clamp(2.5rem,5vw,4.9rem)] font-bold leading-[1.04] text-ink"
+            data-testid="hero-heading"
+          />
 
-      <div className="flex-1" />
-
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-16 md:px-12 md:pb-20">
-        <div className="mb-6 flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.22em] text-white/60">
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-white" />
-          <span>Samadhan Mishra</span>
-        </div>
-
-        <h1
-          className="max-w-5xl font-display text-[clamp(2rem,6vw,4.5rem)] font-light leading-[1.05] tracking-[-0.03em] text-white"
-          data-testid="hero-heading"
-        >
-          AI Product Leader for AI-Native Products, Agentic Workflows and Product Transformation
-        </h1>
-
-        <div className="mt-10 grid grid-cols-1 gap-10 md:grid-cols-12">
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
-            className="md:col-span-7 font-body text-base text-white/70 md:text-lg"
+          <p
+            className="sk-rise mt-8 max-w-xl text-lg leading-relaxed text-ink/80 md:text-xl"
+            style={{ "--d": "0.9s" }}
           >
             {consulting.heroSubcopy}
-          </motion.p>
+          </p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.6 }}
-            className="flex flex-col items-start gap-4 md:col-span-5 md:items-end"
-          >
-            <div className="flex flex-wrap items-center gap-3 md:justify-end">
-              <MagneticButton
-                href="/work-with-me/"
-                shape="pill"
-                variant="primary"
-                data-testid="hero-work-with-me"
-              >
-                <span>Work With Me</span>
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <path
-                    d="M1 7h12M8 2l5 5-5 5"
-                    stroke="currentColor"
-                    strokeWidth="1.2"
-                  />
-                </svg>
-              </MagneticButton>
+          <div className="sk-rise mt-10 flex flex-wrap items-center gap-x-5 gap-y-4" style={{ "--d": "1.1s" }}>
+            <SketchButton href="/work-with-me/" data-testid="hero-work-with-me">
+              Work With Me
+            </SketchButton>
+            <SketchButton href="/case-studies/" variant="ghost" arrow={false} data-testid="hero-case-studies">
+              View AI Product Case Studies
+            </SketchButton>
+            <a
+              href="/portfolio/"
+              className="sk-link font-hand text-xl font-bold text-ink/90 hover:text-ink"
+              data-testid="hero-portfolio-button"
+            >
+              Portfolio →
+            </a>
+          </div>
+        </div>
 
-              <MagneticButton
-                href="/case-studies/"
-                shape="pill"
-                variant="ghost"
-                data-testid="hero-case-studies"
-              >
-                <span>View AI Product Case Studies</span>
-              </MagneticButton>
-
-              <MagneticButton
-                href="/portfolio/"
-                shape="pill"
-                variant="ghost"
-                data-testid="hero-portfolio-button"
-              >
-                <span>Portfolio</span>
-              </MagneticButton>
-            </div>
-          </motion.div>
+        <div className="mx-auto w-full max-w-[560px] lg:col-span-5">
+          <HeroIllustration className="h-auto w-full" />
         </div>
       </div>
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2, duration: 1 }}
-        className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between border-t border-white/10 px-6 py-5 font-mono text-[10px] uppercase tracking-[0.22em] text-white/40 md:px-12"
+      <a
+        href="#about"
+        className="sk-rise mx-auto mb-6 flex flex-col items-center font-hand text-lg text-dim transition-colors hover:text-ink"
+        style={{ "--d": "1.6s" }}
       >
-        <span>Scroll to explore</span>
-        <div className="flex items-center gap-3">
-          <span className="h-px w-20 bg-white/20 md:w-40" />
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-white/70" />
-        </div>
-        <span>v.2026.05</span>
-      </motion.div>
+        <span>scroll</span>
+        <Draw viewBox="0 0 24 48" className="sk-bob h-10 w-5" eager>
+          <P d="M12 2C10 16 14 28 12 44" delay={1.8} dur={0.5} />
+          <P d="M5 36L12 45L19 36" delay={2.2} dur={0.25} />
+        </Draw>
+      </a>
     </section>
   );
 }

@@ -1,102 +1,82 @@
-import { motion } from "framer-motion";
-import { Section, RevealText } from "./Reveal";
+import { Section, Heading, Reveal } from "./Reveal";
+import { Draw, P, Star } from "./sketch/Sketch";
 import { profile } from "../data/profile";
 import { consulting } from "../data/consulting";
+
+const FACTS = [
+  { k: "Role", v: "AI Product Leader" },
+  { k: "Focus", v: "InsurTech · AI/ML" },
+  { k: "Experience", v: profile.years },
+  { k: "Open to", v: "Senior PM / Dir roles" }
+];
+
+function Portrait() {
+  return (
+    <div className="relative mx-auto max-w-sm md:mx-0">
+      {/* offset hand-drawn frame behind the photo */}
+      <Draw viewBox="0 0 400 500" preserveAspectRatio="none" className="absolute -inset-0 translate-x-4 translate-y-4 text-ink/50" amount={0.2}>
+        <P d="M8 12C130 6 270 9 392 6C395 170 393 330 396 494C270 497 130 495 6 497C4 330 7 170 5 16" w={1.6} dur={1.6} />
+      </Draw>
+      <div className="relative aspect-[4/5] -rotate-1 overflow-hidden bg-chalk">
+        <img
+          src="/images/portrait.jpeg"
+          alt={`Portrait of ${profile.name}`}
+          className="h-full w-full object-cover object-[center_20%] grayscale-[15%]"
+          loading="lazy"
+          decoding="async"
+          data-testid="about-portrait"
+        />
+      </div>
+      {/* tape strips */}
+      <span className="absolute -top-3 left-8 h-6 w-20 -rotate-6 bg-sun/80" aria-hidden="true" />
+      <span className="absolute -bottom-2 right-6 h-6 w-16 rotate-3 bg-sun/80" aria-hidden="true" />
+      <Star className="absolute -right-6 -top-8 h-14 w-14" />
+      <div className="absolute -bottom-12 left-0 flex items-center gap-2 font-hand text-xl text-dim">
+        <Draw viewBox="0 0 60 40" className="h-8 w-12 text-dim">
+          <P d="M54 34C40 30 26 22 16 8" />
+          <P d="M10 18L15 6L27 10" delay={0.5} dur={0.2} />
+        </Draw>
+        <span>{profile.location}</span>
+      </div>
+    </div>
+  );
+}
 
 export default function About() {
   return (
     <Section id="about" label="About Samadhan Mishra">
-      <div className="grid grid-cols-1 gap-16 md:grid-cols-12 md:gap-12">
-        {/* Left — tag + portrait */}
+      <div className="grid grid-cols-1 gap-20 md:grid-cols-12 md:gap-12">
         <div className="md:col-span-5">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-20%" }}
-            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-            className="relative aspect-[4/5] w-full overflow-hidden border border-white/10"
-          >
-            <div
-              className="absolute inset-0 bg-cover transition-all duration-[1500ms] hover:scale-[1.02]"
-              style={{
-                backgroundImage: "url('/images/portrait.jpeg')",
-                backgroundPosition: "center 20%"
-              }}
-              data-testid="about-portrait"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-            <div className="absolute inset-x-4 bottom-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-white/70">
-              <span>{profile.name}</span>
-              <span>{profile.location}</span>
-            </div>
-            <div className="absolute left-4 top-4 font-mono text-[10px] uppercase tracking-[0.22em] text-white/60">
-              <span className="inline-block h-1.5 w-1.5 translate-y-[-2px] bg-emerald-400 blink" />{" "}
-              available
-            </div>
-          </motion.div>
-
-          <div className="mt-6 grid grid-cols-2 gap-4 font-mono text-[11px] uppercase tracking-[0.2em] text-white/50">
-            <div className="border-t border-white/10 pt-3">
-              <div className="text-white/40">Based in</div>
-              <div className="mt-1 text-white">{profile.location}</div>
-            </div>
-            <div className="border-t border-white/10 pt-3">
-              <div className="text-white/40">Years</div>
-              <div className="mt-1 text-white">{profile.years} in product</div>
-            </div>
-          </div>
+          <Portrait />
         </div>
 
-        {/* Right — bio */}
         <div className="md:col-span-7">
-          <h2
-            className="font-display text-4xl font-light leading-[1.02] tracking-[-0.03em] text-white md:text-5xl"
-            data-testid="about-heading"
-          >
-            <RevealText text="About Samadhan Mishra" as="span" className="block" />
-          </h2>
+          <Heading parts={[{ text: "About" }, { text: "Samadhan Mishra", hl: true }]} data-testid="about-heading" />
 
-          <p className="mt-8 font-body text-base text-white/75 md:text-lg">
+          <Reveal as="p" className="mt-8 text-lg leading-relaxed text-ink/85 md:text-xl">
             {consulting.entityBio}
-          </p>
+          </Reveal>
 
-          <div className="mt-12 space-y-7 font-body text-base text-white/70 md:text-lg">
+          <div className="mt-10 space-y-6 text-base leading-relaxed text-ink/70 md:text-lg">
             {profile.bio.map((p, i) => (
-              <motion.p
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-10%" }}
-                transition={{
-                  duration: 0.9,
-                  ease: [0.16, 1, 0.3, 1],
-                  delay: 0.1 + i * 0.1
-                }}
-                data-testid={`about-paragraph-${i}`}
-              >
+              <Reveal as="p" key={i} delay={0.05 + i * 0.08} data-testid={`about-paragraph-${i}`}>
                 {p}
-              </motion.p>
+              </Reveal>
             ))}
           </div>
 
-          {/* Mini signature grid */}
-          <div className="mt-16 grid grid-cols-2 gap-10 border-t border-white/10 pt-10 md:grid-cols-4">
-            {[
-              { k: "Role", v: "AI Product Leader" },
-              { k: "Focus", v: "InsurTech · AI/ML" },
-              { k: "Experience", v: profile.years },
-              { k: "Open to", v: "Senior PM / Dir roles" }
-            ].map((it) => (
-              <div key={it.k}>
-                <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/40">
-                  {it.k}
-                </div>
-                <div className="mt-2 font-display text-lg text-white">
-                  {it.v}
-                </div>
-              </div>
+          <dl className="mt-14 grid grid-cols-2 gap-x-8 gap-y-8 md:grid-cols-4">
+            {FACTS.map((it, i) => (
+              <Reveal key={it.k} delay={i * 0.06}>
+                <dt className="font-hand text-lg text-dim">{it.k}</dt>
+                <dd className="mt-1 text-lg font-semibold text-ink">{it.v}</dd>
+              </Reveal>
             ))}
-          </div>
+          </dl>
+          <p className="mt-10 inline-flex items-center gap-2 font-hand text-xl text-sun-ink">
+            <span className="inline-block h-2 w-2 rounded-full bg-sun" aria-hidden="true" />
+            available
+          </p>
         </div>
       </div>
     </Section>

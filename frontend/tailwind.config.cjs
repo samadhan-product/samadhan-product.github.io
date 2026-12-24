@@ -9,7 +9,18 @@ module.exports = {
   			md: 'calc(var(--radius) - 2px)',
   			sm: 'calc(var(--radius) - 4px)'
   		},
+  		fontFamily: {
+  			hand: ['var(--sk-hand)'],
+  			sans: ['var(--sk-sans)']
+  		},
   		colors: {
+  			ink: 'rgb(var(--sk-ink) / <alpha-value>)',
+  			dim: 'rgb(var(--sk-muted) / <alpha-value>)',
+  			paper: 'rgb(var(--sk-bg) / <alpha-value>)',
+  			'paper-alt': 'rgb(var(--sk-bg-alt) / <alpha-value>)',
+  			chalk: 'rgb(var(--sk-surface) / <alpha-value>)',
+  			sun: 'rgb(var(--sk-hl) / <alpha-value>)',
+  			'sun-ink': 'rgb(var(--sk-hl-ink) / <alpha-value>)',
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {

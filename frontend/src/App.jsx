@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import "@/App.css";
+import { MotionConfig } from "framer-motion";
 import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
 import Landing from "@/pages/Landing";
 
@@ -19,14 +19,13 @@ function GitHubPagesRedirect() {
 
 export default function App() {
   return (
-    <div className="App">
-      <div className="animated-dot-field" aria-hidden="true" />
+    <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <GitHubPagesRedirect />
         <Routes>
           <Route path="/" element={<Landing />} />
         </Routes>
       </BrowserRouter>
-    </div>
+    </MotionConfig>
   );
 }
