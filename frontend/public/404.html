@@ -56,19 +56,19 @@
       <p class="cg-section-desc" id="nf-desc">The link may be old or mistyped. Here are some ways to find what you were looking for.</p>
       <div class="cg-hero-actions" id="nf-actions" style="margin-top:24px;">
         <a class="cg-btn primary" href="/blog/">Browse the blog</a>
-        <a class="cg-btn secondary" href="/blog/ai-learning/">AI Learning curriculum</a>
+        <a class="cg-btn secondary" href="/blog/ai-learning/">AI Learning</a>
         <a class="cg-btn secondary" href="/">Home</a>
       </div>
       <form class="k-hub-search" role="search" action="/blog/" method="get">
         <label class="k-sr" for="nf-q">Search the blog</label>
-        <input id="nf-q" name="q" type="search" placeholder="Search chapters, modules, concepts…" />
+        <input id="nf-q" name="q" type="search" placeholder="Search posts, topics, concepts…" />
         <button class="cg-btn primary" type="submit">Search</button>
       </form>
     </section>
   </main>
   <footer class="cg-footer">© 2026 Samadhan Mishra</footer>
   <script>
-    // Turn the missing path into the most useful next step: a planned module, a likely chapter, or a prefilled search.
+    // Turn the missing path into the most useful next step: a planned topic, a moved post, or a prefilled search.
     (function () {
       var path = location.pathname.replace(/index\.html$/, "");
       var parts = path.split("/").filter(Boolean);
@@ -76,24 +76,24 @@
       if (words) document.getElementById("nf-q").value = words;
       if (parts[0] !== "blog") return;
       fetch("/assets/data/knowledge.json").then(function (r) { return r.json(); }).then(function (d) {
-        var mods = d.series[0].modules, planned = null, match = null;
-        mods.forEach(function (m) { if (parts.indexOf(m.id) > -1 && m.status === "planned") planned = m; });
-        d.items.forEach(function (i) { if (i.type === "chapter" && parts.length && i.url.indexOf("/" + parts[parts.length - 1] + "/") > -1) match = i; });
+        var planned = null, match = null;
+        d.series[0].planned.forEach(function (m) { if (parts.indexOf(m.id) > -1) planned = m; });
+        d.items.forEach(function (i) { if (i.type === "post" && parts.length && i.url.indexOf("/" + parts[parts.length - 1] + "/") > -1) match = i; });
         var t = document.getElementById("nf-title"), p = document.getElementById("nf-desc"), k = document.getElementById("nf-kicker");
         var a = document.getElementById("nf-actions");
         if (planned) {
           k.textContent = "Planned · not published yet";
-          t.textContent = "Module " + planned.number + ": " + planned.title;
-          p.textContent = "This module is on the AI Learning roadmap but hasn't been published. Published modules and chapters are all open to read now.";
-          a.firstElementChild.href = "/blog/ai-learning/#modules";
-          a.firstElementChild.textContent = "See the curriculum";
-          document.title = "Module " + planned.number + " is planned | Samadhan Mishra";
+          t.textContent = planned.title;
+          p.textContent = "This topic is planned for AI Learning but hasn't been published yet. Every published post is open to read now.";
+          a.firstElementChild.href = "/blog/ai-learning/#coming-next";
+          a.firstElementChild.textContent = "See what's coming";
+          document.title = planned.title + " is planned | Samadhan Mishra";
         } else if (match) {
           k.textContent = "Moved";
           t.textContent = "Looking for “" + match.title + "”?";
-          p.textContent = "That chapter lives at a different address.";
+          p.textContent = "That post lives at a different address.";
           a.firstElementChild.href = match.url;
-          a.firstElementChild.textContent = "Open the chapter";
+          a.firstElementChild.textContent = "Open the post";
         }
       }).catch(function () { /* the generic recovery options above still work */ });
     })();

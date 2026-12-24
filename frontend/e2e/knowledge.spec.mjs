@@ -1,89 +1,83 @@
 import { test, expect } from "@playwright/test";
 
-const M1 = "/blog/ai-learning/foundations-of-modern-ai-systems/";
-const M2 = "/blog/ai-learning/model-landscape-capabilities-economics/";
-const CH1 = M1 + "illustrated-transformer-attention-intuition/";
-const CH2 = M1 + "from-transformers-to-llms-the-pm-version/";
-const CH3 = M1 + "tokens-and-context-windows-the-pm-version/";
-const CH11 = M1 + "hallucinations-knowledge-cutoffs-and-model-limitations-the-pm-version/";
-const M2C1 = M2 + "model-families-and-the-competitive-landscape-the-pm-version/";
+const A = "/blog/ai-learning/";
+const M1 = A + "foundations-of-modern-ai-systems/";
+const M2 = A + "model-landscape-capabilities-economics/";
+const P1 = M1 + "illustrated-transformer-attention-intuition/";
+const P2 = M1 + "from-transformers-to-llms-the-pm-version/";
+const P3 = M1 + "tokens-and-context-windows-the-pm-version/";
+const P11 = M1 + "hallucinations-knowledge-cutoffs-and-model-limitations-the-pm-version/";
+const P12 = M2 + "model-families-and-the-competitive-landscape-the-pm-version/";
 const MEMO = M2 + "the-model-selection-memo-the-pm-version/";
 
-const ready = (page) => page.locator(".k-curr").first().waitFor();
+const ready = (page) => page.locator(".k-save").first().waitFor();
 const headingClear = (page, sel) =>
   page.evaluate((s) => {
     const h = document.querySelector(s).getBoundingClientRect();
     const covers = [...document.querySelectorAll(".site-nav, .k-mbar")].map((e) => e.getBoundingClientRect()).filter((r) => r.height);
-    const bottom = Math.max(...covers.map((r) => r.bottom));
-    return h.top >= bottom - 1 && h.top < innerHeight;
+    return h.top >= Math.max(...covers.map((r) => r.bottom)) - 1 && h.top < innerHeight;
   }, sel);
 
-test("01 first-time learner: blog → series → Start learning opens chapter 01", async ({ page }) => {
+test("01 first-time reader: blog → AI Learning → Start learning opens part 1", async ({ page }) => {
   await page.goto("/blog/");
-  await page.locator('#library a[href="/blog/ai-learning/"]').first().click();
+  await page.locator('main a[href="/blog/ai-learning/"]').first().click();
+  await expect(page.locator(".k-order-item")).toHaveCount(17);
+  await expect(page.locator(".k-order-title").first()).toHaveAttribute("href", P1);
   await page.getByRole("link", { name: "Start learning" }).click();
-  await expect(page).toHaveURL(CH1);
-  await expect(page.locator("h1")).toContainText("Attention Intuition");
+  await expect(page).toHaveURL(P1);
+  await expect(page.locator(".cg-pill")).toContainText("AI Learning · Part 1");
 });
 
 test("02 casual reader: search a concept and open the matching section directly", async ({ page }) => {
   await page.goto("/blog/");
   await page.keyboard.press("Control+k");
   await page.keyboard.type("context rot");
-  const first = page.locator(".k-results a").first();
-  await expect(first.locator(".k-res-sec")).toContainText("Context Rot");
-  await expect(page.locator(".k-results")).toContainText("Long Context Window Tradeoffs");
+  await expect(page.locator(".k-results a").first().locator(".k-res-sec")).toContainText("Context Rot");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/-the-pm-version\/#context-rot$/);
-  await expect.poll(() => headingClear(page, `[id="${new URL(page.url()).hash.slice(1)}"] h2`)).toBe(true);
+  await expect.poll(() => headingClear(page, "#context-rot h2")).toBe(true);
 });
 
-test("search: exact chapter title, module name, unpublished topic, empty query", async ({ page }) => {
+test("search: exact title, tag, unpublished topic, empty and junk queries", async ({ page }) => {
   await page.goto("/blog/");
-  const res = (q) => page.evaluate((x) => window.__knowledgeApi.search(x).then((r) => r.map((h) => h.item.title)), q);
   await page.waitForFunction(() => window.__knowledgeApi);
+  const res = (q) => page.evaluate((x) => window.__knowledgeApi.search(x).then((r) => r.map((h) => h.item.title)), q);
   expect((await res("Tokens and Context Windows — The PM Version"))[0]).toBe("Tokens and Context Windows — The PM Version");
-  expect((await res("Model Landscape, Capabilities & Economics"))[0]).toBe("Model Landscape, Capabilities & Economics");
+  expect(await res("Model Selection")).toContain("Choosing Between GPT, Claude, Gemini, and Llama — The PM Version");
   expect(await res("model context protocol server")).toEqual([]);
   expect(await res("")).toEqual([]);
   expect(await res("zzqx%%")).toEqual([]);
 });
 
-test("03 sequential: Next opens the right chapter with matching state", async ({ page }) => {
-  await page.goto(CH2);
-  await ready(page);
+test("03 sequential: Next opens the right post with matching labels", async ({ page }) => {
+  await page.goto(P2);
   await page.locator("#next a.cg-btn.primary").click();
-  await expect(page).toHaveURL(CH3);
+  await expect(page).toHaveURL(P3);
   await expect(page).toHaveTitle(/Tokens and Context Windows/);
-  await expect(page.locator('.cg-article-sidebar .k-ch[aria-current="page"]')).toContainText("Tokens and Context Windows");
-  await expect(page.locator(".cg-breadcrumbs .current")).toHaveText("Chapter 03");
-  await expect(page.locator(".cg-toc-link").first()).toHaveAttribute("href", "#intro");
+  await expect(page.locator("h1")).toHaveText("Tokens and Context Windows — The PM Version");
+  await expect(page.locator(".cg-pill")).toContainText("AI Learning · Part 3");
+  await expect(page.locator(".cg-breadcrumbs .current")).toHaveText("Tokens and Context Windows — The PM Version");
 });
 
-test("04 cross-module: last chapter of module 01 → first chapter of module 02; last published → planned notice", async ({ page }) => {
-  await page.goto(CH11);
-  await page.locator(`#next a[href="${M2C1}"]`).first().click();
-  await expect(page).toHaveURL(M2C1);
+test("04 series boundary: part 11 → part 12; last post shows planned topic without a link", async ({ page }) => {
+  await page.goto(P11);
+  await page.locator(`#next a.cg-btn.primary[href="${P12}"]`).click();
+  await expect(page).toHaveURL(P12);
   await page.goto(MEMO);
-  const next = page.locator("#next").getByText("Coming Soon");
-  await expect(next).toBeVisible();
+  await expect(page.locator("#next").getByText("Coming Soon")).toBeVisible();
   expect(await page.locator('#next a[href*="prompt-engineering"]').count()).toBe(0);
 });
 
-test("05 arbitrary chapter: expand another module in the sidebar and open a chapter", async ({ page }) => {
-  await page.goto(CH3);
-  await ready(page);
-  const mod = page.locator('.cg-article-sidebar button[data-mod="model-landscape-capabilities-economics"]');
-  await expect(mod).toHaveAttribute("aria-expanded", "false");
-  await mod.click();
-  await expect(mod).toHaveAttribute("aria-expanded", "true");
-  await page.locator(`.cg-article-sidebar a[href="${MEMO}"]`).click();
-  await expect(page).toHaveURL(MEMO);
-  await expect(page.locator('.cg-article-sidebar .k-ch[aria-current="page"]')).toContainText("Model Selection Memo");
+test("05 tags: a post's tag link opens the blog filtered to that tag", async ({ page }) => {
+  await page.goto(P12);
+  await page.locator(".cg-article-hero .k-tags a", { hasText: "Model Selection" }).click();
+  await expect(page).toHaveURL(/\/blog\/\?topic=Model\+Selection#library$/);
+  await expect(page.locator(".k-count")).toHaveText("4 posts");
+  await expect(page.locator('.k-topics [data-tag="Model Selection"]')).toHaveAttribute("aria-pressed", "true");
 });
 
 test("06 subsection: TOC click lands the heading below the sticky nav", async ({ page }) => {
-  await page.goto(CH3);
+  await page.goto(P3);
   await ready(page);
   await page.locator('.cg-article-sidebar .cg-toc-link[href="#context-rot"]').click();
   await expect.poll(() => headingClear(page, "#context-rot h2")).toBe(true);
@@ -93,7 +87,7 @@ test("06 subsection: TOC click lands the heading below the sticky nav", async ({
 test("07 resume reading survives a new browser context", async ({ browser }) => {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
-  await page.goto(CH3);
+  await page.goto(P3);
   await ready(page);
   await page.locator("#context-engineering").scrollIntoViewIfNeeded();
   await page.waitForTimeout(700);
@@ -104,17 +98,16 @@ test("07 resume reading survives a new browser context", async ({ browser }) => 
   const p2 = await ctx2.newPage();
   await p2.goto("/blog/");
   await p2.locator("#continue .k-continue-card").click();
-  await expect(p2).toHaveURL(CH3 + "#context-engineering");
+  await expect(p2).toHaveURL(P3 + "#context-engineering");
   await expect.poll(() => headingClear(p2, "#context-engineering h2")).toBe(true);
   await ctx2.close();
 });
 
-test("08 bookmark persists and appears in Saved", async ({ page }) => {
-  await page.goto(CH3);
+test("08 save for later persists and appears in Saved", async ({ page }) => {
+  await page.goto(P3);
   await ready(page);
-  const save = page.locator(".k-save").first();
-  await save.click();
-  await expect(save).toHaveAttribute("aria-pressed", "true");
+  await page.locator(".k-save").first().click();
+  await expect(page.locator(".k-save").first()).toHaveAttribute("aria-pressed", "true");
   await page.reload();
   await expect(page.locator(".k-save").first()).toHaveAttribute("aria-pressed", "true");
   await page.goto("/blog/#saved");
@@ -123,89 +116,93 @@ test("08 bookmark persists and appears in Saved", async ({ page }) => {
   await expect(page.locator("#saved")).toContainText("Nothing saved yet");
 });
 
-test("09 completion persists and updates module + series progress", async ({ page }) => {
-  await page.goto(CH3);
+test("09 finishing a post makes Continue suggest the next part", async ({ page }) => {
+  await page.goto(P3);
   await ready(page);
-  await page.locator(".k-done").first().click();
-  await page.reload();
-  await ready(page);
-  await expect(page.locator(".k-done").first()).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".cg-article-sidebar .k-curr-progress")).toContainText("1 of 17 chapters complete");
-  await expect(page.locator('.cg-article-sidebar button[data-mod="foundations-of-modern-ai-systems"] .k-mod-count')).toHaveText("1/11");
-  await page.goto(M1);
-  await expect(page.locator(".k-progress-line")).toContainText("1 of 11 chapters complete");
-  await page.goto("/blog/ai-learning/");
-  await expect(page.locator(".k-progress-line")).toContainText("1 of 17 published chapters complete");
-  await page.goto(CH3);
-  await page.locator(".k-done").first().click();
-  await expect(page.locator(".k-done").first()).toHaveAttribute("aria-pressed", "false");
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(700);
+  await page.goto("/blog/");
+  await expect(page.locator("#continue .k-continue-card")).toContainText("Part 4");
+  await expect(page.locator("#continue .k-continue-card")).toContainText("Next after");
+  await page.goto(A);
+  await expect(page.locator(".cg-hero-actions .cg-btn.primary")).toHaveText("Next: Part 4");
 });
 
-test("10 back navigation restores filters and scroll position", async ({ page }) => {
+test("10 back navigation restores tag filters and scroll position", async ({ page }) => {
   await page.goto("/blog/");
-  await page.locator('.k-topics [data-topic="Model Selection"]').click();
-  await page.locator('.k-types [data-type="chapter"]').click();
-  await expect(page).toHaveURL(/topic=Model\+Selection/);
-  await expect(page.locator(".k-count")).toHaveText("4 results");
+  await page.locator('.k-topics [data-tag="Model Selection"]').click();
+  await page.locator('.k-topics [data-tag="AI Economics"]').click();
+  await expect(page.locator(".k-count")).toHaveText("1 post");
+  await page.locator('.k-active [data-tag="AI Economics"]').click();
+  await expect(page.locator(".k-count")).toHaveText("4 posts");
   await page.evaluate(() => scrollTo(0, 700));
   await page.waitForTimeout(200);
   const y = await page.evaluate(() => scrollY);
   await page.locator(".k-list a").last().click();
   await page.waitForURL(/the-pm-version/);
   await page.goBack();
-  await expect(page.locator(".k-count")).toHaveText("4 results");
-  await expect(page.locator('.k-topics [data-topic="Model Selection"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".k-count")).toHaveText("4 posts");
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y - 60);
   await page.goBack();
-  await expect(page.locator(".k-count")).toHaveText("6 results");
+  await expect(page.locator(".k-count")).toHaveText("1 post");
   await page.goBack();
-  await expect(page.locator(".k-count")).toHaveText("20 results");
+  await page.goBack();
+  await expect(page.locator(".k-count")).toHaveText("17 posts");
 });
 
-test("filters: multiple topics, remove one, clear all, empty state", async ({ page }) => {
-  await page.goto("/blog/?type=chapter&topic=Multimodal&topic=AI+Economics#library");
-  await expect(page.locator("#library .k-empty")).toContainText("Nothing matches");
-  await page.locator('.k-active [data-topic="AI Economics"]').click();
-  await expect(page.locator(".k-count")).not.toHaveText("0 results");
+test("filters: empty state, remove one, clear all", async ({ page }) => {
+  await page.goto("/blog/?topic=Multimodal&topic=AI+Economics#library");
+  await expect(page.locator("#library .k-empty")).toContainText("No posts match");
+  await page.locator('.k-active [data-tag="AI Economics"]').click();
+  await expect(page.locator(".k-count")).toHaveText("1 post");
   await page.locator('.k-active [data-clear="all"]').click();
-  await expect(page.locator(".k-count")).toHaveText("20 results");
+  await expect(page.locator(".k-count")).toHaveText("17 posts");
   await expect(page).toHaveURL(/\/blog\/#library$/);
 });
 
-test("11 direct URL in a clean context initialises everything", async ({ browser }) => {
+test("11 direct URL in a clean context: flat breadcrumbs, tags, related posts, prev/next", async ({ browser }) => {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
-  await page.goto(M2C1);
+  await page.goto(P12);
   await ready(page);
-  await expect(page.locator(".cg-breadcrumbs a")).toHaveText(["Home", "Blog", "AI Learning", "Model Landscape, Capabilities & Economics"]);
-  await expect(page.locator('.cg-article-sidebar button[data-mod="model-landscape-capabilities-economics"]')).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator('.cg-article-sidebar .k-ch[aria-current="page"]')).toContainText("Model Families");
-  await expect(page.locator(`#next a[href="${CH11}"]`).first()).toBeVisible();
+  await expect(page.locator(".cg-breadcrumbs a")).toHaveText(["Home", "Blog"]);
+  await expect(page.locator(".cg-article-hero .k-tags a")).toHaveText(["Model Selection"]);
+  await expect(page.locator(".k-related a").first()).toContainText("Choosing Between GPT");
+  await expect(page.locator(`#next a[href="${P11}"]`).first()).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("Back to module");
   await ctx.close();
 });
 
 test("12 section deep link opens at the heading", async ({ page }) => {
-  await page.goto(CH3 + "#context-engineering");
-  await ready(page);
+  await page.goto(P3 + "#context-engineering");
   await expect.poll(() => headingClear(page, "#context-engineering h2")).toBe(true);
 });
 
-test("15 planned module URL explains status instead of a blank page", async ({ page }) => {
-  const r = await page.goto("/blog/ai-learning/retrieval-augmented-generation/");
+test("old module URLs land on the AI Learning reading list", async ({ page }) => {
+  await page.goto(M1);
+  await expect(page).toHaveURL(A);
+  await page.goto(M2);
+  await expect(page).toHaveURL(A);
+  await page.goto("/ai-learning/transformer-architecture-pm-version/");
+  await expect(page).toHaveURL(A);
+});
+
+test("15 planned topic URL explains status instead of a blank page", async ({ page }) => {
+  const r = await page.goto(A + "retrieval-augmented-generation/");
   expect(r.status()).toBe(404);
-  await expect(page.locator("h1")).toHaveText("Module 05: Retrieval-Augmented Generation (RAG)");
+  await expect(page.locator("h1")).toHaveText("Retrieval-Augmented Generation (RAG)");
   await expect(page.getByText("hasn't been published")).toBeVisible();
-  await expect(page.getByRole("link", { name: "See the curriculum" })).toHaveAttribute("href", "/blog/ai-learning/#modules");
+  await expect(page.getByRole("link", { name: "See what's coming" })).toHaveAttribute("href", A + "#coming-next");
 });
 
 test("16 invalid URL offers recovery", async ({ page }) => {
-  await page.goto("/blog/ai-learning/not-a-real-chapter/");
+  await page.goto(A + "not-a-real-post/");
   await expect(page.locator("h1")).toHaveText("This page doesn't exist");
   await expect(page.getByRole("link", { name: "Browse the blog" })).toBeVisible();
-  await expect(page.locator("#nf-q")).toHaveValue("not a real chapter");
+  await expect(page.locator("#nf-q")).toHaveValue("not a real post");
 });
 
-test("17 keyboard only: search, open, navigate curriculum, bookmark", async ({ page }) => {
+test("17 keyboard only: skip link, search, open, save, dismiss", async ({ page }) => {
   await page.goto("/blog/");
   await page.keyboard.press("Tab");
   await expect(page.locator(".k-skip")).toBeFocused();
@@ -217,10 +214,6 @@ test("17 keyboard only: search, open, navigate curriculum, bookmark", async ({ p
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/benchmarks-what-pms-should/);
   await ready(page);
-  const mod = page.locator('.cg-article-sidebar button[data-mod="foundations-of-modern-ai-systems"]');
-  await mod.focus();
-  await page.keyboard.press("Enter");
-  await expect(mod).toHaveAttribute("aria-expanded", "true");
   await page.locator(".k-save").first().focus();
   await page.keyboard.press("Space");
   await expect(page.locator(".k-save").first()).toHaveAttribute("aria-pressed", "true");
@@ -230,14 +223,14 @@ test("17 keyboard only: search, open, navigate curriculum, bookmark", async ({ p
   await expect(page.locator(".k-search")).toBeHidden();
 });
 
-test("18 rapid chapter switching leaves no stale state", async ({ page }) => {
-  for (const url of [CH1, CH2, CH3, M2C1, CH2]) page.goto(url).catch(() => {});
+test("18 rapid post switching leaves no stale state", async ({ page }) => {
+  for (const url of [P1, P2, P3, P12, P2]) page.goto(url).catch(() => {});
   await page.waitForTimeout(150);
   await page.goto(MEMO);
   await ready(page);
-  await expect(page.locator(".cg-article-sidebar .k-ch[aria-current='page']")).toHaveCount(1);
-  await expect(page.locator(".cg-article-sidebar .k-ch[aria-current='page']")).toContainText("Model Selection Memo");
+  await expect(page.locator(".cg-breadcrumbs .current")).toHaveText("The Model Selection Memo — The PM Version");
   await expect(page.locator(".k-actions")).toHaveCount(2);
+  await expect(page.locator(".k-mbar")).toHaveCount(1);
 });
 
 test("19 storage blocked: pages stay readable and navigable", async ({ page }) => {
@@ -246,34 +239,34 @@ test("19 storage blocked: pages stay readable and navigable", async ({ page }) =
   });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(CH3);
+  await page.goto(P3);
   await ready(page);
   await page.locator(".k-save").first().click();
   await expect(page.locator(".k-save").first()).toHaveAttribute("aria-pressed", "true");
   await page.goto("/blog/");
   await expect(page.locator("#saved .k-note")).toContainText("blocking storage");
-  await expect(page.locator(".k-count")).toHaveText("20 results");
+  await expect(page.locator(".k-count")).toHaveText("17 posts");
   expect(errors.filter((e) => !/localStorage|blocked/.test(e))).toEqual([]);
 });
 
-test("20 curriculum fixture change flows into counts, order and progress", async ({ page }) => {
+test("20 tag and order changes in the data flow into the hub", async ({ page }) => {
   await page.route("**/assets/data/knowledge.json", async (route) => {
     const res = await route.fetch();
     const d = await res.json();
-    const m1 = d.series[0].modules[0];
-    m1.chapters = [m1.chapters[2], m1.chapters[0]];
+    const post = d.items.find((i) => i.url.endsWith("tokens-and-context-windows-the-pm-version/"));
+    post.tags = ["Fixture Tag"];
+    post.part = 99;
     await route.fulfill({ response: res, json: d });
   });
-  await page.addInitScript((id) => localStorage.setItem("k:done", JSON.stringify({ [id]: 1 })), "ai-learning/foundations-of-modern-ai-systems/tokens-and-context-windows-the-pm-version");
-  await page.goto(CH1);
-  await ready(page);
-  const m = page.locator('.cg-article-sidebar button[data-mod="foundations-of-modern-ai-systems"]');
-  await expect(m.locator(".k-mod-count")).toHaveText("1/2");
-  await expect(page.locator(".cg-article-sidebar .k-curr-progress")).toContainText("1 of 8 chapters complete");
-  await expect(page.locator(".cg-article-sidebar #side-foundations-of-modern-ai-systems .k-ch-title").first()).toContainText("Tokens and Context Windows");
+  await page.goto("/blog/");
+  await expect(page.locator('.k-topics [data-tag="Fixture Tag"]')).toContainText("1");
+  await page.locator('.k-topics [data-tag="Fixture Tag"]').click();
+  await expect(page.locator(".k-count")).toHaveText("1 post");
+  await page.locator('.k-active [data-clear="all"]').click();
+  await expect(page.locator(".k-list .k-card-title").first()).toHaveText("Tokens and Context Windows — The PM Version");
 });
 
-test("regression: case study, service page, homepage and legacy redirects still work", async ({ page }) => {
+test("regression: case study, service page, homepage, insights and legacy redirects still work", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   for (const url of ["/", "/case-studies/", "/case-studies/ai-led-pre-auth-automation/", "/services/ai-product-strategy/", "/insights/", "/work-with-me/"]) {
@@ -281,8 +274,8 @@ test("regression: case study, service page, homepage and legacy redirects still 
     expect(r.status(), url).toBe(200);
   }
   await page.goto("/posts/transformer-explained/");
-  await expect(page).toHaveURL(CH1);
+  await expect(page).toHaveURL(P1);
   await page.goto("/ai-learning/");
-  await expect(page).toHaveURL("/blog/ai-learning/");
+  await expect(page).toHaveURL(A);
   expect(errors).toEqual([]);
 });

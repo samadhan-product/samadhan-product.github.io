@@ -1,6 +1,6 @@
-/* Knowledge layer: search (Ctrl/Cmd+K), curriculum navigation, reading state,
-   bookmarks, completion and the blog hub library. Progressive enhancement over
-   the static pages; everything here is optional for reading. */
+/* Blog layer: search (Ctrl/Cmd+K), tags, save for later, reading history,
+   continue reading and the blog hub library. Progressive enhancement over the
+   static pages; every post stays fully readable without it. */
 (function () {
   "use strict";
   if (window.__knowledge) return;
@@ -8,6 +8,7 @@
 
   var DATA_URL = "/assets/data/knowledge.json";
   var SEARCH_URL = "/assets/data/search-index.json";
+  var FINISHED = 90; // % read after which "continue" suggests the next post in the series
   var path = location.pathname.replace(/index\.html$/, "");
 
   /* ---------- storage: device-local, survives corrupt or blocked storage ---------- */
@@ -29,6 +30,8 @@
       },
     };
   })();
+  function reads() { return store.get("reads"); }
+  function saved() { return store.get("saved"); }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -44,67 +47,36 @@
   }
 
   var dataP, searchP;
+  function getJson(url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   function loadData() {
-    return dataP || (dataP = fetch(DATA_URL).then(function (r) {
-      if (!r.ok) throw new Error(r.status);
-      return r.json();
-    }).then(index).catch(function (e) { dataP = null; throw e; }));
+    return dataP || (dataP = getJson(DATA_URL).then(index).catch(function (e) { dataP = null; throw e; }));
   }
   function loadSearch() {
-    return searchP || (searchP = Promise.all([loadData(), fetch(SEARCH_URL).then(function (r) {
-      if (!r.ok) throw new Error(r.status);
-      return r.json();
-    })]).then(function (res) {
+    return searchP || (searchP = Promise.all([loadData(), getJson(SEARCH_URL)]).then(function (res) {
       res[0].items.forEach(function (i) { i.sections = res[1][i.id] || []; });
       return res[0];
     }).catch(function (e) { searchP = null; throw e; }));
   }
-
   function index(d) {
     d.byId = {}; d.byUrl = {};
     d.items.forEach(function (i) { d.byId[i.id] = i; d.byUrl[i.url] = i; });
-    d.modules = {};
-    d.series.forEach(function (s) { s.modules.forEach(function (m) { m.series = s; d.modules[m.id] = m; }); });
-    d.chapters = d.items.filter(function (i) { return i.type === "chapter"; });
+    d.posts = d.items.filter(function (i) { return i.type === "post"; });
     return d;
   }
 
-  /* ---------- reading state ---------- */
-  function reads() { return store.get("reads"); }
-  function done() { return store.get("done"); }
-  function saved() { return store.get("saved"); }
-  function isDone(id) { return !!done()[id]; }
-
-  function progressOf(ids) {
-    var d = done(), n = ids.filter(function (id) { return d[id]; }).length;
-    return { done: n, total: ids.length, pct: ids.length ? Math.round((n / ids.length) * 100) : 0 };
-  }
-  function seriesChapters(D, s) {
-    return s.modules.reduce(function (a, m) { return a.concat(m.chapters); }, []);
-  }
-  function chapterLabel(D, c) {
-    var m = D.modules[c.module];
-    return "Module " + m.number + " · Chapter " + c.number;
-  }
-  function lastRead(D, ids) {
-    var r = reads(), best = null;
-    (ids || Object.keys(r)).forEach(function (id) {
-      if (r[id] && D.byId[id] && (!best || r[id].at > r[best].at)) best = id;
-    });
-    return best;
-  }
+  function label(it) { return it.type === "post" ? "AI Learning · Part " + it.part : "Series"; }
   function resumeUrl(D, id) {
-    var r = reads()[id], c = D.byId[id];
-    return c.url + (r && r.section && !isDone(id) ? "#" + r.section : "");
+    var r = reads()[id];
+    return D.byId[id].url + (r && r.section && (r.pct || 0) < FINISHED ? "#" + r.section : "");
   }
-  // Next unfinished chapter after the most recent one, for "Continue learning".
-  function nextUp(D, ids) {
-    var last = lastRead(D, ids);
+  // Most recent post; once it's essentially finished, the next one in the series.
+  function continuePick(D) {
+    var r = reads(), last = null;
+    Object.keys(r).forEach(function (id) { if (D.byId[id] && D.byId[id].type === "post" && (!last || r[id].at > r[last].at)) last = id; });
     if (!last) return null;
-    if (!isDone(last)) return last;
-    var i = ids.indexOf(last);
-    for (var j = 1; j <= ids.length; j++) { var id = ids[(i + j) % ids.length]; if (!isDone(id)) return id; }
-    return last;
+    if ((r[last].pct || 0) < FINISHED) return { id: last, next: false };
+    var i = D.posts.indexOf(D.byId[last]);
+    return D.posts[i + 1] ? { id: D.posts[i + 1].id, next: true, after: last } : null;
   }
 
   /* ---------- search ---------- */
@@ -121,20 +93,17 @@
     if (!toks.length) return [];
     var out = [];
     D.items.forEach(function (it) {
-      var title = norm(it.title), meta = norm([it.summary, (it.topics || []).join(" "), it.module && D.modules[it.module].title].join(" "));
+      var title = norm(it.title), meta = norm(it.summary + " " + (it.tags || []).join(" "));
       var score = 0, hit = null, all = true;
       if (title === qn) score += 200; else if (title.indexOf(qn) > -1) score += 80;
       toks.forEach(function (t) {
-        var alt = SYNONYMS[t], got = 0;
-        [t, alt].forEach(function (w) {
+        var got = 0;
+        [t, SYNONYMS[t]].forEach(function (w) {
           if (!w) return;
           if (title.indexOf(w) > -1) got += 20;
           if (meta.indexOf(w) > -1) got += 6;
           (it.sections || []).forEach(function (s) {
-            var st = norm(s.title), h = norm(s.headings), x = norm(s.text), g = 0;
-            if (st.indexOf(w) > -1) g += 8;
-            if (h.indexOf(w) > -1) g += 3;
-            if (x.indexOf(w) > -1) g += 1;
+            var g = (norm(s.title).indexOf(w) > -1 ? 8 : 0) + (norm(s.headings).indexOf(w) > -1 ? 3 : 0) + (norm(s.text).indexOf(w) > -1 ? 1 : 0);
             if (g) { got += g; if (!hit || g > hit.g) hit = { s: s, g: g, w: w }; }
           });
         });
@@ -143,40 +112,32 @@
       });
       // A whole-phrase hit in a section heading is the strongest signal for multi-word queries.
       if (toks.length > 1) (it.sections || []).forEach(function (s) {
-        var st = norm(s.title), x = norm(s.text), g = st.indexOf(qn) > -1 ? 60 : x.indexOf(qn) > -1 ? 12 : 0;
+        var g = norm(s.title).indexOf(qn) > -1 ? 60 : norm(s.text).indexOf(qn) > -1 ? 12 : 0;
         if (!g) return;
         score += g;
         if (!hit || g + 10 > hit.g) hit = { s: s, g: g + 10, w: toks[0] };
       });
-      if (all && score) out.push({ item: it, score: score + (it.type === "chapter" ? 1 : 0), section: hit && hit.g >= 3 ? hit.s : null, word: hit && hit.w, excerptFrom: hit && hit.s });
+      if (all && score) out.push({ item: it, score: score, section: hit && hit.g >= 3 ? hit.s : null, from: hit && hit.s, word: hit && hit.w });
     });
     return out.sort(function (a, b) { return b.score - a.score; });
   }
-
   function excerpt(r, q) {
-    var src = r.excerptFrom ? r.excerptFrom.text : r.item.summary || "";
+    var src = r.from ? r.from.text : r.item.summary || "";
     var i = norm(src).indexOf(r.word || tokens(q)[0] || "");
-    var start = Math.max(0, i - 60), s = (start ? "…" : "") + src.slice(start, start + 170) + (src.length > start + 170 ? "…" : "");
-    var safe = esc(s);
+    var start = Math.max(0, i - 60);
+    var safe = esc((start ? "…" : "") + src.slice(start, start + 170) + (src.length > start + 170 ? "…" : ""));
     tokens(q).forEach(function (t) {
-      if (t.length < 3) return;
-      safe = safe.replace(new RegExp("(" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi"), "<mark>$1</mark>");
+      if (t.length > 2) safe = safe.replace(new RegExp("(" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi"), "<mark>$1</mark>");
     });
     return safe;
   }
-  function resultHref(r) { return r.item.url + (r.section && r.item.type === "chapter" ? "#" + r.section.id : ""); }
-  function typeLabel(D, it) {
-    if (it.type === "chapter") return chapterLabel(D, it);
-    if (it.type === "module") return "Module " + it.number + " · AI Learning";
-    return "Learning series";
-  }
+  function resultHref(r) { return r.item.url + (r.section ? "#" + r.section.id : ""); }
 
   var dlg, input, list, status, active = -1, results = [], opener;
-  function openSearch(prefill) {
+  function openSearch() {
     if (!dlg) buildSearch();
     opener = document.activeElement;
     if (!dlg.open) dlg.showModal();
-    if (prefill != null) input.value = prefill;
     input.focus();
     input.select();
     runSearch();
@@ -185,14 +146,14 @@
     dlg = el(
       '<dialog class="k-search" aria-label="Search the blog">' +
       '<form method="dialog" class="k-search-form" role="search">' +
-      '<label class="k-sr" for="k-q">Search articles, chapters and modules</label>' +
-      '<input id="k-q" type="search" autocomplete="off" spellcheck="false" placeholder="Search chapters, modules, concepts…" role="combobox" aria-expanded="false" aria-controls="k-results" aria-autocomplete="list" />' +
+      '<label class="k-sr" for="k-q">Search posts</label>' +
+      '<input id="k-q" type="search" autocomplete="off" spellcheck="false" placeholder="Search posts, topics, concepts…" role="combobox" aria-expanded="false" aria-controls="k-results" aria-autocomplete="list" />' +
       '<button type="button" class="k-search-clear" aria-label="Clear search">Clear</button>' +
       '<button type="button" class="k-search-close" aria-label="Close search">Esc</button>' +
       "</form>" +
       '<p class="k-search-status" aria-live="polite"></p>' +
       '<ul id="k-results" class="k-results" role="listbox" aria-label="Search results"></ul>' +
-      '<p class="k-search-foot"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <a href="/blog/">Browse everything</a></p>' +
+      '<p class="k-search-foot"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <a href="/blog/#library">All posts</a></p>' +
       "</dialog>"
     );
     document.body.appendChild(dlg);
@@ -204,8 +165,7 @@
     input.addEventListener("keydown", function (e) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
-        if (!results.length) return;
-        setActive((active + (e.key === "ArrowDown" ? 1 : -1) + results.length) % results.length);
+        if (results.length) setActive((active + (e.key === "ArrowDown" ? 1 : -1) + results.length) % results.length);
       } else if (e.key === "Enter") {
         e.preventDefault();
         var a = list.querySelectorAll("a")[active];
@@ -232,7 +192,7 @@
     if (!q) {
       results = [];
       list.innerHTML = "";
-      status.textContent = "Type to search every published chapter, module and section.";
+      status.textContent = "Type to search every published post and section.";
       input.setAttribute("aria-expanded", "false");
       return;
     }
@@ -243,10 +203,10 @@
       input.setAttribute("aria-expanded", String(results.length > 0));
       status.textContent = results.length
         ? results.length + (results.length === 8 ? "+" : "") + " result" + (results.length === 1 ? "" : "s")
-        : "No published content matches “" + q + "”. Try a broader term, or browse the full library.";
+        : "No published post matches “" + q + "”. Try a broader term, or browse all posts.";
       list.innerHTML = results.map(function (r, i) {
         return '<li id="k-opt-' + i + '" role="option" aria-selected="false"><a href="' + esc(resultHref(r)) + '">' +
-          '<span class="k-res-type">' + esc(typeLabel(D, r.item)) + "</span>" +
+          '<span class="k-res-type">' + esc(label(r.item)) + "</span>" +
           '<span class="k-res-title">' + esc(r.item.title) + "</span>" +
           (r.section ? '<span class="k-res-sec">§ ' + esc(r.section.title) + "</span>" : "") +
           '<span class="k-res-ex">' + excerpt(r, q) + "</span></a></li>";
@@ -257,14 +217,12 @@
       status.querySelector("button").addEventListener("click", runSearch);
     });
   }
-
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K")) {
       e.preventDefault();
       openSearch();
     }
   });
-
   function addNavSearch() {
     var meta = document.querySelector(".site-nav-meta");
     if (!meta || meta.querySelector(".k-nav-search")) return;
@@ -272,77 +230,11 @@
     var b = el('<button type="button" class="k-nav-search" aria-label="Search the blog (' + (mac ? "Command" : "Control") + ' K)" aria-keyshortcuts="' + (mac ? "Meta+K" : "Control+K") + '">' +
       '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
       '<span class="k-nav-search-key" aria-hidden="true">' + (mac ? "⌘" : "Ctrl") + " K</span></button>");
-    b.addEventListener("click", function () { openSearch(); });
+    b.addEventListener("click", openSearch);
     meta.insertBefore(b, meta.firstChild);
   }
 
-  /* ---------- curriculum tree (sidebar + drawer share this) ---------- */
-  function expandedSet() { try { return JSON.parse(sessionStorage.getItem("k:open") || "null"); } catch (e) { return null; } }
-  function saveExpanded(set) { try { sessionStorage.setItem("k:open", JSON.stringify(set)); } catch (e) { /* optional */ } }
-
-  function curriculum(D, s, current, uid) {
-    var all = seriesChapters(D, s), p = progressOf(all), open = expandedSet() || [];
-    var curModule = current && current.module;
-    var html = '<div class="k-curr-head"><a class="k-curr-series" href="' + s.url + '">' + esc(s.title) + "</a>" +
-      '<p class="k-curr-progress"><span>' + p.done + " of " + p.total + " chapters complete</span>" +
-      '<span class="k-bar-track" aria-hidden="true"><span style="width:' + p.pct + '%"></span></span></p></div><ol class="k-curr-list">';
-    s.modules.forEach(function (m) {
-      if (m.status !== "published") {
-        html += '<li class="k-mod is-planned"><span class="k-mod-row"><span class="k-mod-num">' + m.number + '</span><span class="k-mod-title">' + esc(m.title) + '</span><span class="k-tag">Planned</span></span></li>';
-        return;
-      }
-      var mp = progressOf(m.chapters), isOpen = m.id === curModule || open.indexOf(m.id) > -1, id = uid + "-" + m.id;
-      html += '<li class="k-mod' + (m.id === curModule ? " is-current" : "") + '"><button type="button" class="k-mod-row" aria-expanded="' + isOpen + '" aria-controls="' + id + '" data-mod="' + m.id + '">' +
-        '<span class="k-mod-num">' + m.number + '</span><span class="k-mod-title">' + esc(m.title) + '</span><span class="k-mod-count" aria-label="' + mp.done + " of " + mp.total + ' complete">' + mp.done + "/" + mp.total + "</span>" +
-        '<span class="k-chev" aria-hidden="true"></span></button><ol id="' + id + '" class="k-ch-list"' + (isOpen ? "" : " hidden") + ">" +
-        '<li><a class="k-ch k-ch-overview" href="' + m.url + '"' + (path === m.url ? ' aria-current="page"' : "") + ">Module overview</a></li>";
-      m.chapters.forEach(function (cid) {
-        var c = D.byId[cid], cur = current && current.id === cid, d = isDone(cid);
-        html += '<li><a class="k-ch' + (d ? " is-done" : "") + '" href="' + c.url + '"' + (cur ? ' aria-current="page"' : "") + ">" +
-          '<span class="k-ch-mark" aria-hidden="true">' + (d ? "✓" : c.number) + "</span>" +
-          '<span class="k-ch-title">' + esc(c.title) + (d ? '<span class="k-sr"> (completed)</span>' : "") + "</span></a></li>";
-      });
-      html += "</ol></li>";
-    });
-    return html + "</ol>";
-  }
-  function wireTree(root) {
-    root.addEventListener("click", function (e) {
-      var b = e.target.closest("button[data-mod]");
-      if (!b) return;
-      var open = b.getAttribute("aria-expanded") !== "true";
-      b.setAttribute("aria-expanded", String(open));
-      document.getElementById(b.getAttribute("aria-controls")).hidden = !open;
-      var set = expandedSet() || [];
-      set = set.filter(function (x) { return x !== b.dataset.mod; });
-      if (open) set.push(b.dataset.mod);
-      saveExpanded(set);
-    });
-  }
-  function centerActive(scroller) {
-    var a = scroller.querySelector('[aria-current="page"]');
-    if (!a) return;
-    var off = a.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-    scroller.scrollTop += off - scroller.clientHeight / 2 + a.offsetHeight / 2;
-  }
-
-  /* ---------- drawers (mobile curriculum + on this page) ---------- */
-  function drawer(title, body) {
-    var d = el('<dialog class="k-drawer" aria-label="' + esc(title) + '"><div class="k-drawer-head"><p class="k-drawer-title">' + esc(title) + '</p><button type="button" class="k-drawer-close" aria-label="Close ' + esc(title) + '">Close</button></div><div class="k-drawer-body"></div></dialog>');
-    d.querySelector(".k-drawer-body").appendChild(body);
-    d.querySelector(".k-drawer-close").addEventListener("click", function () { d.close(); });
-    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
-    document.body.appendChild(d);
-    return d;
-  }
-  function openDrawer(d, btn) {
-    d.showModal();
-    btn.setAttribute("aria-expanded", "true");
-    centerActive(d.querySelector(".k-drawer-body"));
-    d.addEventListener("close", function f() { btn.setAttribute("aria-expanded", "false"); btn.focus(); d.removeEventListener("close", f); });
-  }
-
-  /* ---------- chapter page ---------- */
+  /* ---------- post page ---------- */
   function scrollToHash() {
     if (!location.hash) return;
     var t;
@@ -354,116 +246,81 @@
     document.documentElement.style.setProperty("--k-nav-h", (n ? n.offsetHeight : 64) + "px");
   }
 
-  function actionButtons() {
-    return el('<div class="k-actions" role="group" aria-label="Chapter actions">' +
-      '<button type="button" class="k-act k-save" aria-pressed="false"></button>' +
-      '<button type="button" class="k-act k-done" aria-pressed="false"></button></div>');
-  }
-  function syncActions(c) {
-    var s = !!saved()[c.id], d = isDone(c.id);
+  function syncSave(id) {
+    var on = !!saved()[id];
     document.querySelectorAll(".k-save").forEach(function (b) {
-      b.setAttribute("aria-pressed", String(s));
-      b.innerHTML = '<span aria-hidden="true">' + (s ? "★" : "☆") + "</span> " + (s ? "Saved" : "Save for later");
-    });
-    document.querySelectorAll(".k-done").forEach(function (b) {
-      b.setAttribute("aria-pressed", String(d));
-      b.innerHTML = '<span aria-hidden="true">' + (d ? "✓" : "○") + "</span> " + (d ? "Completed" : "Mark as complete");
+      b.setAttribute("aria-pressed", String(on));
+      b.innerHTML = '<span aria-hidden="true">' + (on ? "★" : "☆") + "</span> " + (on ? "Saved" : "Save for later");
     });
   }
 
-  function initChapter(D, c) {
-    var s = D.series[0], article = document.querySelector(".cg-article-content");
+  function initPost(D, post) {
+    var article = document.querySelector(".cg-article-content");
     if (!article) return;
-    document.body.classList.add("k-chapter");
+    document.body.classList.add("k-post");
     navHeight();
     addEventListener("resize", navHeight, { passive: true });
 
-    // Curriculum in the sticky sidebar, above the existing "On this page" TOC.
-    var aside = document.querySelector(".cg-article-sidebar");
-    var side = el('<nav class="k-curr" aria-label="Course curriculum"></nav>');
-    side.innerHTML = curriculum(D, s, c, "side");
-    wireTree(side);
-    aside.insertBefore(side, aside.firstChild);
-    var hide = el('<button type="button" class="k-side-toggle" aria-pressed="false">Hide sidebar</button>');
-    aside.insertBefore(hide, side);
-    var show = el('<button type="button" class="k-side-show">Show sidebar</button>');
-    document.querySelector(".cg-article-shell").insertBefore(show, document.querySelector(".cg-article-grid"));
-    function setWide(on) {
-      document.body.classList.toggle("k-wide", on);
-      var prefs = store.get("prefs"); prefs.wide = on; store.set("prefs", prefs);
-    }
-    if (store.get("prefs").wide) document.body.classList.add("k-wide");
-    hide.addEventListener("click", function () { setWide(true); show.focus(); });
-    show.addEventListener("click", function () { setWide(false); hide.focus(); });
-    requestAnimationFrame(function () { centerActive(side.querySelector(".k-curr-list")); });
-
-    // Mobile: compact bar with two drawers instead of a 24-item list above the article.
-    var currBody = el('<nav class="k-curr" aria-label="Course curriculum"></nav>');
-    currBody.innerHTML = curriculum(D, s, c, "drawer");
-    wireTree(currBody);
+    // Mobile: one "On this page" control instead of the full list above the article.
     var tocSrc = document.querySelector(".cg-toc-list");
-    var tocBody = el('<nav aria-label="On this page"></nav>');
-    if (tocSrc) tocBody.appendChild(tocSrc.cloneNode(true));
-    var dc = drawer("Curriculum", currBody), dt = drawer("On this page", tocBody);
-    var bar = el('<div class="k-mbar"><button type="button" class="k-mbar-btn" aria-haspopup="dialog" aria-expanded="false">☰ Curriculum</button>' +
-      '<button type="button" class="k-mbar-btn" aria-haspopup="dialog" aria-expanded="false">On this page</button></div>');
-    var bb = bar.querySelectorAll("button");
-    bb[0].addEventListener("click", function () { openDrawer(dc, bb[0]); });
-    bb[1].addEventListener("click", function () { openDrawer(dt, bb[1]); });
-    tocBody.addEventListener("click", function (e) {
-      var a = e.target.closest("a[href^='#']");
-      if (!a) return;
-      e.preventDefault();
-      dt.close();
-      history.pushState(null, "", a.getAttribute("href"));
-      scrollToHash();
-    });
-    currBody.addEventListener("click", function (e) { if (e.target.closest("a")) dc.close(); });
-    var shell = document.querySelector(".cg-article-shell");
-    shell.parentNode.insertBefore(bar, shell);
+    if (tocSrc) {
+      var body = el('<nav aria-label="On this page"></nav>');
+      body.appendChild(tocSrc.cloneNode(true));
+      var d = el('<dialog class="k-drawer" aria-label="On this page"><div class="k-drawer-head"><p class="k-drawer-title">On this page</p><button type="button" class="k-drawer-close" aria-label="Close On this page">Close</button></div><div class="k-drawer-body"></div></dialog>');
+      d.querySelector(".k-drawer-body").appendChild(body);
+      document.body.appendChild(d);
+      var bar = el('<div class="k-mbar"><button type="button" class="k-mbar-btn" aria-haspopup="dialog" aria-expanded="false">On this page</button></div>');
+      var btn = bar.querySelector("button");
+      btn.addEventListener("click", function () { d.showModal(); btn.setAttribute("aria-expanded", "true"); });
+      d.addEventListener("close", function () { btn.setAttribute("aria-expanded", "false"); btn.focus(); });
+      d.querySelector(".k-drawer-close").addEventListener("click", function () { d.close(); });
+      d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+      body.addEventListener("click", function (e) {
+        var a = e.target.closest("a[href^='#']");
+        if (!a) return;
+        e.preventDefault();
+        d.close();
+        history.pushState(null, "", a.getAttribute("href"));
+        scrollToHash();
+      });
+      var shell = document.querySelector(".cg-article-shell");
+      shell.parentNode.insertBefore(bar, shell);
+    }
 
-    // Save / complete, at the top and at the end of the chapter.
-    var meta = document.querySelector(".cg-article-meta") || document.querySelector(".cg-article-hero h1");
-    meta.parentNode.insertBefore(actionButtons(), meta.nextSibling);
+    var anchor = document.querySelector(".k-tags") || document.querySelector(".cg-article-meta");
+    anchor.parentNode.insertBefore(el('<div class="k-actions"><button type="button" class="k-act k-save" aria-pressed="false"></button></div>'), anchor.nextSibling);
     var next = document.getElementById("next");
-    var endActions = actionButtons();
-    endActions.classList.add("k-actions-end");
-    if (next) next.insertBefore(endActions, next.querySelector("h2").nextSibling);
-    else article.appendChild(endActions);
-    syncActions(c);
+    if (next) next.insertBefore(el('<div class="k-actions k-actions-end"><button type="button" class="k-act k-save" aria-pressed="false"></button></div>'), next.querySelector("h2").nextSibling);
+    syncSave(post.id);
     document.addEventListener("click", function (e) {
-      var b = e.target.closest(".k-save, .k-done");
-      if (!b) return;
-      var key = b.classList.contains("k-save") ? "saved" : "done", map = store.get(key);
-      if (map[c.id]) delete map[c.id]; else map[c.id] = Date.now();
-      store.set(key, map);
-      syncActions(c);
-      if (key === "done") {
-        [side, currBody].forEach(function (n) { n.innerHTML = curriculum(D, s, c, n === side ? "side" : "drawer"); });
-        announce(map[c.id] ? "Chapter marked as complete." : "Chapter marked as not complete.");
-      } else announce(map[c.id] ? "Saved for later." : "Removed from saved.");
+      if (!e.target.closest(".k-save")) return;
+      var map = saved();
+      if (map[post.id]) delete map[post.id]; else map[post.id] = Date.now();
+      store.set("saved", map);
+      syncSave(post.id);
+      announce(map[post.id] ? "Saved for later." : "Removed from saved.");
     });
 
-    related(D, c, next || article);
-    trackReading(c, article);
+    related(D, post, next || article);
+    trackReading(post, article);
   }
 
-  function related(D, c, host) {
-    var pool = D.chapters.filter(function (x) { return x.id !== c.id; }).map(function (x) {
-      var shared = x.topics.filter(function (t) { return c.topics.indexOf(t) > -1; });
-      return { x: x, shared: shared, dist: Math.abs(D.chapters.indexOf(x) - D.chapters.indexOf(c)) };
+  function related(D, post, host) {
+    var pool = D.posts.filter(function (x) { return x !== post; }).map(function (x) {
+      var shared = x.tags.filter(function (t) { return post.tags.indexOf(t) > -1; });
+      return { x: x, shared: shared, dist: Math.abs(x.part - post.part) };
     }).filter(function (r) { return r.shared.length; }).sort(function (a, b) {
       return b.shared.length - a.shared.length || a.dist - b.dist;
     }).slice(0, 3);
     if (!pool.length) return;
-    host.appendChild(el('<div class="k-related"><h3>Related chapters</h3><ul>' + pool.map(function (r) {
-      return '<li><a href="' + r.x.url + '"><span class="k-res-type">' + esc(chapterLabel(D, r.x)) + '</span><span class="k-res-title">' + esc(r.x.title) +
-        '</span><span class="k-res-sec">Shared topics: ' + esc(r.shared.join(", ")) + "</span></a></li>";
+    host.appendChild(el('<div class="k-related"><h3>Related posts</h3><ul>' + pool.map(function (r) {
+      return '<li><a href="' + r.x.url + '"><span class="k-res-title">' + esc(r.x.title) +
+        '</span><span class="k-res-sec">Also tagged: ' + esc(r.shared.join(", ")) + "</span></a></li>";
     }).join("") + "</ul></div>"));
   }
 
   // Saves the section being read (stable id, not pixels) and article-relative progress.
-  function trackReading(c, article) {
+  function trackReading(post, article) {
     var secs = [].slice.call(article.querySelectorAll(":scope > section[id]"));
     var t = 0;
     function save() {
@@ -471,8 +328,8 @@
       secs.forEach(function (s) { if (s.getBoundingClientRect().top <= mark) current = s.id; });
       var r = article.getBoundingClientRect();
       var pct = Math.max(0, Math.min(100, Math.round(((mark - r.top) / r.height) * 100)));
-      var all = reads(), prev = all[c.id] || {};
-      all[c.id] = { at: Date.now(), section: current || prev.section || null, pct: Math.max(pct, prev.pct || 0), last: pct };
+      var all = reads(), prev = all[post.id] || {};
+      all[post.id] = { at: Date.now(), section: current || prev.section || null, pct: Math.max(pct, prev.pct || 0) };
       store.set("reads", all);
     }
     save();
@@ -480,100 +337,51 @@
     addEventListener("pagehide", save);
   }
 
-  /* ---------- series + module overview pages ---------- */
-  function initSeries(D, s) {
-    var all = seriesChapters(D, s), p = progressOf(all), up = nextUp(D, all);
-    var btn = document.querySelector(".cg-hero-actions .cg-btn.primary");
-    if (btn && up) {
-      var c = D.byId[up];
-      btn.href = resumeUrl(D, up);
-      btn.textContent = p.done === p.total ? "Revisit: " + chapterLabel(D, c) : "Continue learning";
-      btn.setAttribute("aria-label", (p.done === p.total ? "Revisit " : "Continue learning: ") + c.title);
-    }
-    var hero = document.querySelector(".cg-hero-actions");
-    if (hero && (up || p.done)) {
-      hero.parentNode.insertBefore(el('<p class="k-progress-line">' + (p.done === p.total ? "✓ Series complete · " : "") + p.done + " of " + p.total +
-        " published chapters complete" + (up && p.done !== p.total ? " · Next: <a href=\"" + resumeUrl(D, up) + "\">" + esc(D.byId[up].title) + "</a>" : "") + "</p>"), hero);
-    }
-    s.modules.forEach(function (m) {
-      if (m.status !== "published") return;
-      var mp = progressOf(m.chapters);
-      document.querySelectorAll('a.cg-card[href="' + m.url + '"]').forEach(function (a) {
-        if (a.querySelector(".k-card-progress")) return;
-        a.appendChild(el('<span class="k-card-progress">' + mp.done + " of " + mp.total + " chapters complete</span>"));
-      });
-    });
-  }
-  function initModule(D, m) {
-    var mp = progressOf(m.chapters), up = nextUp(D, m.chapters);
-    var btn = document.querySelector(".cg-hero-actions .cg-btn.primary");
-    if (btn && up) {
-      btn.href = resumeUrl(D, up);
-      btn.textContent = mp.done === mp.total ? "Review from Chapter 01" : "Continue module · Chapter " + D.byId[up].number;
-      if (mp.done === mp.total) btn.href = D.byId[m.chapters[0]].url;
-    }
-    var hero = document.querySelector(".cg-hero-actions");
-    if (hero) hero.parentNode.insertBefore(el('<p class="k-progress-line">' + (mp.done === mp.total ? "✓ Module complete · " : "") + mp.done + " of " + mp.total + " chapters complete</p>"), hero);
-    var r = reads();
-    m.chapters.forEach(function (cid) {
-      var c = D.byId[cid], st = isDone(cid) ? "✓ Completed" : r[cid] ? "In progress" : "";
-      if (!st) return;
-      document.querySelectorAll('a.cg-card[href="' + c.url + '"]').forEach(function (a) {
-        a.appendChild(el('<span class="k-card-progress">' + st + "</span>"));
-      });
-    });
+  function initSeries(D) {
+    var pick = continuePick(D), btn = document.querySelector(".cg-hero-actions .cg-btn.primary");
+    if (!btn || !pick) return;
+    var p = D.byId[pick.id];
+    btn.href = resumeUrl(D, pick.id);
+    btn.textContent = pick.next ? "Next: Part " + p.part : "Continue Part " + p.part;
+    btn.setAttribute("aria-label", (pick.next ? "Read next: " : "Continue reading: ") + p.title);
   }
 
-  /* ---------- blog hub: continue, library (filters in URL), saved, history ---------- */
-  function card(D, it, extra) {
-    var st = it.type === "chapter" ? (isDone(it.id) ? '<span class="k-tag is-done">✓ Completed</span>' : "") : "";
-    return '<li class="k-card"><a href="' + it.url + '"><span class="k-res-type">' + esc(typeLabel(D, it)) + "</span>" +
-      '<span class="k-card-title">' + esc(it.title) + "</span>" +
-      (it.summary ? '<span class="k-card-sum">' + esc(it.summary) + "</span>" : "") +
-      '<span class="k-card-meta">' + (it.readTime ? esc(it.readTime) + " read" : "") + st + (extra || "") + "</span></a></li>";
-  }
-
+  /* ---------- blog hub: continue, all posts (tags in URL), saved, history ---------- */
   function initHub() {
     var lib = document.getElementById("library");
     if (!lib) return;
     var form = document.querySelector(".k-hub-search"), q = form && form.querySelector("input");
-    var types = lib.querySelector(".k-types"), topics = lib.querySelector(".k-topics"), out = lib.querySelector(".k-list");
+    var tagsEl = lib.querySelector(".k-topics"), out = lib.querySelector(".k-list");
     var count = lib.querySelector(".k-count"), activeF = lib.querySelector(".k-active"), sort = lib.querySelector(".k-sort");
 
     function state() {
       var u = new URLSearchParams(location.search);
-      return { q: u.get("q") || "", type: u.get("type") || "all", topics: u.getAll("topic"), sort: u.get("sort") || "" };
+      return { q: u.get("q") || "", tags: u.getAll("topic"), sort: u.get("sort") || "" };
     }
     function push(st, replace) {
       var u = new URLSearchParams();
       if (st.q) u.set("q", st.q);
-      if (st.type !== "all") u.set("type", st.type);
-      st.topics.forEach(function (t) { u.append("topic", t); });
+      st.tags.forEach(function (t) { u.append("topic", t); });
       if (st.sort) u.set("sort", st.sort);
-      var url = location.pathname + (u.toString() ? "?" + u : "") + "#library";
-      history[replace ? "replaceState" : "pushState"]({ k: 1 }, "", url);
+      history[replace ? "replaceState" : "pushState"]({ k: 1 }, "", location.pathname + (u.toString() ? "?" + u : "") + "#library");
       render();
     }
 
-    out.innerHTML = '<li class="k-empty">Loading the library…</li>';
+    out.innerHTML = '<li class="k-empty">Loading posts…</li>';
     loadSearch().then(function (D) {
-      var TYPES = [["all", "All content"], ["chapter", "Chapters"], ["module", "Modules"], ["series", "Learning series"]].filter(function (t) {
-        return t[0] === "all" || D.items.some(function (i) { return i.type === t[0]; });
-      });
-      var allTopics = [];
-      D.items.forEach(function (i) { (i.topics || []).forEach(function (t) { if (allTopics.indexOf(t) < 0) allTopics.push(t); }); });
-      allTopics.sort();
+      var allTags = [];
+      D.posts.forEach(function (p) { p.tags.forEach(function (t) { if (allTags.indexOf(t) < 0) allTags.push(t); }); });
+      allTags.sort();
 
       lib.addEventListener("click", function (e) {
-        var b = e.target.closest("button[data-type], button[data-topic], button[data-clear]");
+        var b = e.target.closest("button[data-tag], button[data-clear]");
         if (!b) return;
         var st = state();
-        if (b.dataset.type) st.type = b.dataset.type;
-        if (b.dataset.topic) {
-          var i = st.topics.indexOf(b.dataset.topic);
-          if (i > -1) st.topics.splice(i, 1); else st.topics.push(b.dataset.topic);
+        if (b.dataset.tag) {
+          var i = st.tags.indexOf(b.dataset.tag);
+          if (i > -1) st.tags.splice(i, 1); else st.tags.push(b.dataset.tag);
         }
-        if (b.dataset.clear === "all") { st = { q: "", type: "all", topics: [], sort: "" }; if (q) q.value = ""; }
+        if (b.dataset.clear === "all") { st = { q: "", tags: [], sort: "" }; if (q) q.value = ""; }
         if (b.dataset.clear === "q") { st.q = ""; if (q) q.value = ""; }
         push(st);
       });
@@ -588,46 +396,45 @@
       render = function () {
         var st = state();
         if (q && document.activeElement !== q) q.value = st.q;
-        types.innerHTML = TYPES.map(function (t) {
-          return '<button type="button" class="k-chip" data-type="' + t[0] + '" aria-pressed="' + (st.type === t[0]) + '">' + t[1] + "</button>";
-        }).join("");
-        topics.innerHTML = allTopics.map(function (t) {
-          return '<button type="button" class="k-chip" data-topic="' + esc(t) + '" aria-pressed="' + (st.topics.indexOf(t) > -1) + '">' + esc(t) + "</button>";
+        tagsEl.innerHTML = allTags.map(function (t) {
+          var n = D.posts.filter(function (p) { return p.tags.indexOf(t) > -1; }).length;
+          return '<button type="button" class="k-chip" data-tag="' + esc(t) + '" aria-pressed="' + (st.tags.indexOf(t) > -1) + '">' + esc(t) + ' <span class="k-chip-n">' + n + "</span></button>";
         }).join("");
         sort.value = st.q && !st.sort ? "relevance" : st.sort || "newest";
         sort.querySelector('[value="relevance"]').disabled = !st.q;
 
-        var rows = st.q ? search(D, st.q) : D.items.map(function (i) { return { item: i, score: 0 }; });
-        rows = rows.filter(function (r) {
-          return (st.type === "all" || r.item.type === st.type) &&
-            st.topics.every(function (t) { return (r.item.topics || []).indexOf(t) > -1; });
+        var rows = (st.q ? search(D, st.q) : D.posts.map(function (p) { return { item: p }; })).filter(function (r) {
+          return r.item.type === "post" && st.tags.every(function (t) { return r.item.tags.indexOf(t) > -1; });
         });
-        var order = D.items.map(function (i) { return i.id; });
-        var mode = sort.value;
-        if (mode === "newest") rows.sort(function (a, b) { return (b.item.type === "chapter") - (a.item.type === "chapter") || order.indexOf(b.item.id) - order.indexOf(a.item.id); });
-        if (mode === "order") rows.sort(function (a, b) { return order.indexOf(a.item.id) - order.indexOf(b.item.id); });
+        if (sort.value === "newest") rows.sort(function (a, b) { return b.item.part - a.item.part; });
+        if (sort.value === "order") rows.sort(function (a, b) { return a.item.part - b.item.part; });
 
         var chips = (st.q ? ['<button type="button" class="k-chip is-on" data-clear="q" aria-label="Remove search ' + esc(st.q) + '">“' + esc(st.q) + '” ✕</button>'] : [])
-          .concat(st.type !== "all" ? ['<button type="button" class="k-chip is-on" data-type="all" aria-label="Remove type filter">' + esc(TYPES.filter(function (t) { return t[0] === st.type; })[0][1]) + " ✕</button>"] : [])
-          .concat(st.topics.map(function (t) { return '<button type="button" class="k-chip is-on" data-topic="' + esc(t) + '" aria-label="Remove topic ' + esc(t) + '">' + esc(t) + " ✕</button>"; }));
+          .concat(st.tags.map(function (t) { return '<button type="button" class="k-chip is-on" data-tag="' + esc(t) + '" aria-label="Remove tag ' + esc(t) + '">' + esc(t) + " ✕</button>"; }));
         activeF.innerHTML = chips.length ? chips.join("") + '<button type="button" class="k-link-btn" data-clear="all">Clear all</button>' : "";
-        count.textContent = rows.length + " result" + (rows.length === 1 ? "" : "s");
+        count.textContent = rows.length + " post" + (rows.length === 1 ? "" : "s");
         out.innerHTML = rows.length ? rows.map(function (r) {
-          var it = r.item, href = st.q ? resultHref(r) : it.url;
-          return card(D, it).replace('href="' + it.url + '"', 'href="' + esc(href) + '"').replace('<span class="k-card-meta">', (st.q && r.section ? '<span class="k-res-sec">§ ' + esc(r.section.title) + "</span>" : "") + '<span class="k-card-meta">');
-        }).join("") : '<li class="k-empty">Nothing matches these filters. <button type="button" class="k-link-btn" data-clear="all">Reset filters</button> or try another search.</li>';
+          var p = r.item, rd = reads()[p.id];
+          return '<li class="k-card"><a href="' + esc(st.q ? resultHref(r) : p.url) + '">' +
+            '<span class="k-res-type">' + esc(label(p)) + "</span>" +
+            '<span class="k-card-title">' + esc(p.title) + "</span>" +
+            (st.q && r.section ? '<span class="k-res-sec">§ ' + esc(r.section.title) + "</span>" : "") +
+            '<span class="k-card-sum">' + esc(p.summary) + "</span>" +
+            '<span class="k-card-meta">' + esc(p.readTime) + " read" + (rd ? '<span class="k-tag">' + (rd.pct >= FINISHED ? "Read" : rd.pct + "% read") + "</span>" : "") + "</span>" +
+            '<span class="k-card-tags">' + p.tags.map(esc).join(" · ") + "</span></a></li>";
+        }).join("") : '<li class="k-empty">No posts match these filters. <button type="button" class="k-link-btn" data-clear="all">Reset filters</button> or try another search.</li>';
         restoreScroll();
       };
       render();
       renderPersonal(D);
     }, function () {
-      out.innerHTML = '<li class="k-empty">The library could not load. <a href="/blog/ai-learning/">Browse AI Learning</a> or <button type="button" class="k-link-btn">retry</button>.</li>';
-      out.querySelector("button").addEventListener("click", function () { initHub(); });
+      out.innerHTML = '<li class="k-empty">Posts could not load. <a href="/blog/ai-learning/">See AI Learning</a> or <button type="button" class="k-link-btn">retry</button>.</li>';
+      out.querySelector("button").addEventListener("click", initHub);
     });
   }
   var render = function () {};
 
-  // Listing height depends on fetched data, so the browser can't restore scroll on Back by itself.
+  // The list's height depends on fetched data, so the browser can't restore scroll on Back by itself.
   var restored = false;
   function restoreScroll() {
     if (restored) return;
@@ -642,22 +449,22 @@
 
   function renderPersonal(D) {
     var cont = document.getElementById("continue"), mine = document.getElementById("saved");
-    var r = reads(), sv = saved();
-    var s = D.series[0], up = nextUp(D, seriesChapters(D, s));
+    var r = reads(), sv = saved(), pick = continuePick(D);
     if (cont) {
-      if (up) {
-        var c = D.byId[up], rr = r[up] || {}, sec = (c.toc || []).filter(function (t) { return t[0] === rr.section; })[0];
-        cont.hidden = false;
-        cont.querySelector(".k-continue").innerHTML = '<a class="k-continue-card" href="' + esc(resumeUrl(D, up)) + '">' +
-          '<span class="k-res-type">' + esc(chapterLabel(D, c)) + "</span>" +
-          '<span class="k-card-title">' + esc(c.title) + "</span>" +
-          '<span class="k-card-sum">' + (isDone(up) ? "Completed · revisit" : (sec ? "Resume at: " + esc(sec[1]) + " · " : "") + (rr.pct || 0) + "% read") + "</span>" +
-          '<span class="k-bar-track" aria-hidden="true"><span style="width:' + (isDone(up) ? 100 : rr.pct || 0) + '%"></span></span>' +
-          '<span class="cg-read-link">Continue reading →</span></a>';
-      } else cont.hidden = true;
+      cont.hidden = !pick;
+      if (pick) {
+        var p = D.byId[pick.id], rr = r[pick.id] || {}, sec = (p.toc || []).filter(function (t) { return t[0] === rr.section; })[0];
+        var sub = pick.next ? "Next after “" + D.byId[pick.after].title + "”" : (sec ? "Resume at: " + sec[1] + " · " : "") + (rr.pct || 0) + "% read";
+        cont.querySelector(".k-continue").innerHTML = '<a class="k-continue-card" href="' + esc(resumeUrl(D, pick.id)) + '">' +
+          '<span class="k-res-type">' + esc(label(p)) + "</span>" +
+          '<span class="k-card-title">' + esc(p.title) + "</span>" +
+          '<span class="k-card-sum">' + esc(sub) + "</span>" +
+          (pick.next ? "" : '<span class="k-bar-track" aria-hidden="true"><span style="width:' + (rr.pct || 0) + '%"></span></span>') +
+          '<span class="cg-read-link">' + (pick.next ? "Start reading →" : "Continue reading →") + "</span></a>";
+      }
     }
     if (!mine) return;
-    var note = store.ok ? "Saved on this device only. Nothing is sent anywhere." : "This browser is blocking storage, so saved items and history last only until you leave the page.";
+    var note = store.ok ? "Saved on this device only. Nothing is sent anywhere." : "This browser is blocking storage, so saved posts and history last only until you leave the page.";
     var savedRows = Object.keys(sv).filter(function (id) { return D.byId[id]; }).sort(function (a, b) { return sv[b] - sv[a]; });
     var hist = Object.keys(r).filter(function (id) { return D.byId[id]; }).sort(function (a, b) { return r[b].at - r[a].at; });
     var date = function (t) { return new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" }); };
@@ -666,14 +473,14 @@
       '<div class="k-personal-grid"><div><h3>Saved <span class="k-count-pill">' + savedRows.length + "</span></h3>" +
       (savedRows.length ? '<ul class="k-mini">' + savedRows.map(function (id) {
         var it = D.byId[id];
-        return '<li><a href="' + it.url + '"><span class="k-res-type">' + esc(typeLabel(D, it)) + " · saved " + date(sv[id]) + "</span>" + esc(it.title) + '</a><button type="button" class="k-link-btn" data-unsave="' + id + '" aria-label="Remove ' + esc(it.title) + ' from saved">Remove</button></li>';
-      }).join("") + "</ul>" : '<p class="k-empty">Nothing saved yet. Use “Save for later” on any chapter.</p>') +
+        return '<li><a href="' + it.url + '"><span class="k-res-type">Saved ' + date(sv[id]) + "</span>" + esc(it.title) + '</a><button type="button" class="k-link-btn" data-unsave="' + id + '" aria-label="Remove ' + esc(it.title) + ' from saved">Remove</button></li>';
+      }).join("") + "</ul>" : '<p class="k-empty">Nothing saved yet. Use “Save for later” on any post.</p>') +
       '</div><div><h3>Reading history <span class="k-count-pill">' + hist.length + "</span></h3>" +
       (hist.length ? '<ul class="k-mini">' + hist.map(function (id) {
-        var it = D.byId[id];
-        return '<li><a href="' + esc(resumeUrl(D, id)) + '"><span class="k-res-type">' + esc(typeLabel(D, it)) + " · " + date(r[id].at) + " · " + (isDone(id) ? "✓ completed" : (r[id].pct || 0) + "% read") + "</span>" + esc(it.title) +
+        var it = D.byId[id], pct = r[id].pct || 0;
+        return '<li><a href="' + esc(resumeUrl(D, id)) + '"><span class="k-res-type">' + date(r[id].at) + " · " + (pct >= FINISHED ? "read" : pct + "% read") + "</span>" + esc(it.title) +
           '</a><button type="button" class="k-link-btn" data-forget="' + id + '" aria-label="Remove ' + esc(it.title) + ' from history">Remove</button></li>';
-      }).join("") + '</ul><button type="button" class="k-link-btn" data-forget="*">Clear reading history</button>' : '<p class="k-empty">Chapters you open will appear here so you can pick up where you left off.</p>') +
+      }).join("") + '</ul><button type="button" class="k-link-btn" data-forget="*">Clear reading history</button>' : '<p class="k-empty">Posts you open will appear here so you can pick up where you left off.</p>') +
       "</div></div>";
     if (!mine.dataset.wired) {
       mine.dataset.wired = "1";
@@ -690,8 +497,8 @@
   /* ---------- boot ---------- */
   function boot() {
     addNavSearch();
-    var crumbs = document.querySelector(".cg-breadcrumbs .current");
-    if (crumbs) crumbs.setAttribute("aria-current", "page");
+    var crumb = document.querySelector(".cg-breadcrumbs .current");
+    if (crumb) crumb.setAttribute("aria-current", "page");
     if (location.hash) {
       // Fonts and late layout shift the page after the browser's own anchor jump.
       (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { requestAnimationFrame(scrollToHash); });
@@ -701,9 +508,8 @@
     loadData().then(function (D) {
       var it = D.byUrl[path];
       if (!it) return;
-      if (it.type === "chapter") initChapter(D, it);
-      else if (it.type === "module") initModule(D, D.modules[it.module]);
-      else if (it.type === "series") initSeries(D, D.series[0]);
+      if (it.type === "post") initPost(D, it);
+      else initSeries(D);
       if (location.hash) requestAnimationFrame(scrollToHash);
     }, function () { /* static page stays fully usable */ });
   }

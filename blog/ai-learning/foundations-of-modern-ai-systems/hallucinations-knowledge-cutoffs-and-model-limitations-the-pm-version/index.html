@@ -20,7 +20,7 @@
   <title>Hallucinations, Knowledge Cutoffs, and Model Limitations — The PM Version | AI Learning</title>
   <link rel="canonical" href="https://samadhanmishra.com/blog/ai-learning/foundations-of-modern-ai-systems/hallucinations-knowledge-cutoffs-and-model-limitations-the-pm-version/" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="Chapter 11: Hallucinations, Knowledge Cutoffs, and Model Limitations — The PM Version" />
+  <meta property="og:title" content="Hallucinations, Knowledge Cutoffs, and Model Limitations — The PM Version" />
   <meta property="og:description" content="Why strong models still fail — and how PMs design around cutoffs and limits." />
   <meta property="og:url" content="https://samadhanmishra.com/blog/ai-learning/foundations-of-modern-ai-systems/hallucinations-knowledge-cutoffs-and-model-limitations-the-pm-version/" />
   <meta property="og:site_name" content="Samadhan Mishra" />
@@ -31,7 +31,7 @@
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "Chapter 11: Hallucinations, Knowledge Cutoffs, and Model Limitations — The PM Version",
+    "headline": "Hallucinations, Knowledge Cutoffs, and Model Limitations — The PM Version",
     "description": "A product-manager friendly explanation of hallucinations, knowledge cutoffs, stale knowledge, uncertainty, context dependency, reasoning limits, and why product teams must design around model limitations.",
     "author": { "@type": "Person", "name": "Samadhan Mishra" },
     "publisher": { "@type": "Person", "name": "Samadhan Mishra" },
@@ -48,9 +48,7 @@
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://samadhanmishra.com/" },
       { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://samadhanmishra.com/blog/" },
-      { "@type": "ListItem", "position": 3, "name": "AI Learning", "item": "https://samadhanmishra.com/blog/ai-learning/" },
-      { "@type": "ListItem", "position": 4, "name": "Foundations of Modern AI Systems", "item": "https://samadhanmishra.com/blog/ai-learning/foundations-of-modern-ai-systems/" },
-      { "@type": "ListItem", "position": 5, "name": "Chapter 11", "item": "https://samadhanmishra.com/blog/ai-learning/foundations-of-modern-ai-systems/hallucinations-knowledge-cutoffs-and-model-limitations-the-pm-version/" }
+      { "@type": "ListItem", "position": 3, "name": "Hallucinations, Knowledge Cutoffs, and Model Limitations — The PM Version", "item": "https://samadhanmishra.com/blog/ai-learning/foundations-of-modern-ai-systems/hallucinations-knowledge-cutoffs-and-model-limitations-the-pm-version/" }
     ]
   }
   </script>
@@ -103,25 +101,24 @@
 <nav class="cg-breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a><span class="sep">→</span>
     <a href="/blog/">Blog</a><span class="sep">→</span>
-    <a href="/blog/ai-learning/">AI Learning</a><span class="sep">→</span>
-    <a href="/blog/ai-learning/foundations-of-modern-ai-systems/">Foundations of Modern AI Systems</a><span class="sep">→</span>
-    <span class="current">Chapter 11</span>
+    <span class="current">Hallucinations, Knowledge Cutoffs, and Model Limitations — The PM Version</span>
   </nav>
 
   <header class="cg-article-hero cg-reveal">
-    <span class="cg-pill">Chapter 11 · Module 01 · Beginner–Intermediate · 26–30 min</span>
-    <h1 class="cg-article-hero-title">Chapter 11: Hallucinations, Knowledge Cutoffs, and Model Limitations — The PM Version</h1>
+    <span class="cg-pill">AI Learning · Part 11 · Beginner–Intermediate · 26–30 min</span>
+    <h1 class="cg-article-hero-title">Hallucinations, Knowledge Cutoffs, and Model Limitations — The PM Version</h1>
     <p class="cg-article-lede">
       Why strong models still fail — and how PMs design around cutoffs and limits.
     </p>
     <div class="cg-article-meta">
-      <span class="cg-article-badge">Book: AI Learning</span>
+      <span class="cg-article-badge">Series: AI Learning</span>
       <span class="cg-article-badge">Beginner–Intermediate</span>
       <span class="cg-article-badge">26–30 min</span>
     </div>
+    <!-- k:tags --><p class="k-tags" aria-label="Tags"><a class="k-tag-link" href="/blog/?topic=Hallucinations#library">Hallucinations</a></p><!-- /k:tags -->
     <div class="cg-hero-actions" style="margin-top:24px;">
       <a class="cg-btn primary" href="#article-start">Start reading</a>
-      <a class="cg-btn secondary" href="/blog/ai-learning/foundations-of-modern-ai-systems/">Back to module</a>
+      <a class="cg-btn secondary" href="/blog/">All posts</a>
     </div>
     <div class="cg-token-flow" aria-label="Limitations pipeline: capability, cutoff, limits, architecture">
       <span class="cg-token">Capability</span>
@@ -170,12 +167,11 @@
             <li><a class="cg-toc-link" href="#mental-model">25. Final mental model</a></li>
             <li><a class="cg-toc-link" href="#summary">Chapter summary</a></li>
             <li><a class="cg-toc-link" href="#closing">Closing thought</a></li>
-            <li><a class="cg-toc-link" href="#next">Next chapter</a></li>
+            <li><a class="cg-toc-link" href="#next">Keep reading</a></li>
           </ol>
           <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--cg-border);font-size:13px;color:var(--cg-text-faint);">
-            <p style="margin:0 0 4px;"><strong style="color:var(--cg-text-dim);">Module:</strong> Foundations of Modern AI Systems</p>
             <p style="margin:0 0 12px;"><strong style="color:var(--cg-text-dim);">Reading time:</strong> 26–30 min</p>
-            <a class="cg-read-link" href="/blog/ai-learning/foundations-of-modern-ai-systems/">← Back to module</a>
+            <a class="cg-read-link" href="/blog/">← All posts</a>
           </div>
         </nav>
       </aside>
@@ -770,7 +766,7 @@
             building on hallucination controls from Chapter 8 without pretending one chapter solves production risk.
           </p>
           <p>
-            Module 02 opens with the model landscape — how to compare GPT, Claude, Gemini, Llama, and others on capability, cost, context, multimodality, and deployment fit for your use case.
+            Next up: the model landscape — how to compare GPT, Claude, Gemini, Llama, and others on capability, cost, context, multimodality, and deployment fit for your use case.
           </p>
           <div class="cg-callout insight">
             <p class="cg-callout-title">The real PM lesson</p>
@@ -779,25 +775,24 @@
         </section>
 
         <section id="next" class="cg-article-section cg-reveal">
-          <h2>Chapter navigation</h2>
+          <h2>Keep reading</h2>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:24px;">
             <a class="cg-next-card" href="/blog/ai-learning/foundations-of-modern-ai-systems/pre-training-vs-fine-tuning-vs-rlhf-the-pm-version/" style="text-decoration:none;display:block;">
               <span style="font-size:13px;font-weight:700;color:var(--cg-blue);text-transform:uppercase;letter-spacing:0.06em;">← Previous</span>
-              <h3>Chapter 10: Pre-training vs Fine-tuning vs RLHF — The PM Version</h3>
+              <h3>Pre-training vs Fine-tuning vs RLHF — The PM Version</h3>
               <p>How each training stage shapes what a model knows and how it behaves before your product layer runs.</p>
-              <span class="cg-read-link">Read chapter →</span>
+              <span class="cg-read-link">Read →</span>
             </a>
             <a class="cg-next-card" href="/blog/ai-learning/model-landscape-capabilities-economics/model-families-and-the-competitive-landscape-the-pm-version/" style="text-decoration:none;display:block;">
               <span style="font-size:13px;font-weight:700;color:var(--cg-blue);text-transform:uppercase;letter-spacing:0.06em;">Next →</span>
-              <h3>Module 02, Chapter 1: Model Families and the Competitive Landscape — The PM Version</h3>
+              <h3>Model Families and the Competitive Landscape — The PM Version</h3>
               <p>Map foundation families, tiers, and deployment paths — compare models like infrastructure, not fandom.</p>
-              <span class="cg-read-link">Read chapter →</span>
+              <span class="cg-read-link">Read →</span>
             </a>
           </div>
           <div class="cg-chapter-nav">
-            <a class="cg-btn secondary" href="/blog/ai-learning/foundations-of-modern-ai-systems/pre-training-vs-fine-tuning-vs-rlhf-the-pm-version/">← Chapter 10</a>
-            <a class="cg-btn primary" href="/blog/ai-learning/model-landscape-capabilities-economics/model-families-and-the-competitive-landscape-the-pm-version/">Module 02 Ch01 →</a>
-            <a class="cg-btn secondary" href="/blog/ai-learning/foundations-of-modern-ai-systems/">Back to Module</a>
+            <a class="cg-btn secondary" href="/blog/ai-learning/foundations-of-modern-ai-systems/pre-training-vs-fine-tuning-vs-rlhf-the-pm-version/">← Previous</a>
+            <a class="cg-btn primary" href="/blog/ai-learning/model-landscape-capabilities-economics/model-families-and-the-competitive-landscape-the-pm-version/">Next →</a>
             <a class="cg-btn secondary" href="/blog/">Back to Blog</a>
             <a class="cg-btn secondary" href="/blog/ai-learning/">AI Learning</a>
           </div>

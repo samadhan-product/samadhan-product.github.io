@@ -140,7 +140,7 @@ export function ThoughtLeadership() {
     {
       href: "/blog/",
       title: "Blog",
-      desc: "Search every chapter and module, pick up where you left off, and save notes for later.",
+      desc: "Posts on AI product leadership, filterable by tag and searchable. Pick up where you left off.",
       Doodle: PencilDoodle
     }
   ];

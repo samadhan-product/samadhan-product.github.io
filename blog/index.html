@@ -96,7 +96,7 @@
         </p>
         <form class="k-hub-search" role="search" action="/blog/" method="get">
           <label class="k-sr" for="k-hub-q">Search the blog</label>
-          <input id="k-hub-q" name="q" type="search" placeholder="Search chapters, modules, concepts…" autocomplete="off" />
+          <input id="k-hub-q" name="q" type="search" placeholder="Search posts, topics, concepts…" autocomplete="off" />
           <button class="cg-btn primary" type="submit">Search</button>
         </form>
         <p class="k-hub-hint">Tip: press <kbd>Ctrl</kbd> <kbd>K</kbd> (<kbd>⌘</kbd> <kbd>K</kbd> on Mac) to search from any page.</p>
@@ -134,58 +134,55 @@
     <section class="cg-section" id="library" aria-labelledby="library-title">
       <div class="cg-section-header">
         <span class="cg-kicker">Library</span>
-        <h2 class="cg-section-title" id="library-title">Browse everything</h2>
-        <p class="cg-section-desc">Every published chapter, module and series. Open any chapter directly, no need to start from the top.</p>
+        <h2 class="cg-section-title" id="library-title">All posts</h2>
+        <p class="cg-section-desc">Filter by tag, or search. Every post stands on its own.</p>
       </div>
       <div class="k-filters">
-        <div class="k-types" role="group" aria-label="Content type"></div>
-        <div class="k-topics" role="group" aria-label="Topics"></div>
+        <div class="k-topics" role="group" aria-label="Tags"></div>
         <div class="k-filter-row">
           <p class="k-count" aria-live="polite"></p>
           <div class="k-active" aria-label="Active filters"></div>
           <label class="k-sort-label">Sort
             <select class="k-sort">
               <option value="newest">Latest first</option>
-              <option value="order">Curriculum order</option>
+              <option value="order">Reading order</option>
               <option value="relevance">Best match</option>
             </select>
           </label>
         </div>
       </div>
       <ul class="k-list"></ul>
-      <noscript><p class="cg-section-desc">Browse the <a href="/blog/ai-learning/">AI Learning curriculum</a> for every chapter.</p></noscript>
+      <noscript><p class="cg-section-desc">See <a href="/blog/ai-learning/">all AI Learning posts</a>.</p></noscript>
     </section>
     <!-- Featured AI Learning book -->
     <section class="cg-section cg-reveal">
       <div class="cg-section-header">
-        <span class="cg-kicker">Featured Book</span>
-        <h2 class="cg-section-title">Start with the structured AI learning path</h2>
-        <p class="cg-section-desc">Built for product leaders — not research labs. Modules build from mechanics to strategy.</p>
+        <span class="cg-kicker">Series</span>
+        <h2 class="cg-section-title">Read AI Learning in order</h2>
+        <p class="cg-section-desc">Built for product leaders, not research labs. A suggested reading order from mechanics to strategy.</p>
       </div>
       <a class="cg-card large glow is-link" href="/blog/ai-learning/">
-        <span class="cg-status-badge live" style="width:fit-content;">Active · <span data-k-count="published-modules">2</span> of <span data-k-count="modules">9</span> modules live</span>
+        <span class="cg-status-badge live" style="width:fit-content;"><span data-k-count="posts">17</span> posts</span>
         <h3>AI Learning</h3>
         <p>
           A structured learning book for understanding AI deeply — LLM mechanics, prompting, token economics,
           RAG, agents, MCP, production AI infrastructure, and applied AI product strategy.
         </p>
         <div class="cg-status-strip" style="margin-top:4px;">
-          <span class="cg-stat"><strong data-k-count="modules">9</strong> Modules</span>
-          <span class="cg-stat"><strong>18–22</strong> Weeks</span>
+          <span class="cg-stat"><strong data-k-count="posts">17</strong> Posts</span>
           <span class="cg-stat"><strong>Product-first</strong> lens</span>
         </div>
         <span class="cg-read-link">Open AI Learning →</span>
       </a>
     </section>
-    <!-- Latest chapter -->
+    <!-- Latest post -->
     <section class="cg-section cg-reveal" id="latest">
       <div class="cg-section-header">
         <span class="cg-kicker">Latest</span>
-        <h2 class="cg-section-title">Latest chapter</h2>
+        <h2 class="cg-section-title">Latest post</h2>
       </div>
       <a class="cg-card large glow is-link" href="/blog/ai-learning/model-landscape-capabilities-economics/the-model-selection-memo-the-pm-version/">
-        <span class="cg-status-badge live" style="width:fit-content;">Chapter 06 · Active</span>
-        <p style="font-size:13px;color:var(--cg-text-faint);margin:8px 0 4px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">AI Learning · Model Landscape, Capabilities &amp; Economics</p>
+        <span class="cg-status-badge live" style="width:fit-content;">AI Learning · Part 17</span>
         <h3>The Model Selection Memo — The PM Version</h3>
         <div class="cg-status-strip" style="margin-top:4px;">
           <span class="cg-stat" style="flex-direction:row;gap:4px;"><strong style="font-size:14px;color:var(--cg-text);">Beginner–Intermediate</strong></span>
@@ -200,7 +197,7 @@
         <span class="cg-kicker">Yours</span>
         <h2 class="cg-section-title" id="saved-title">Saved &amp; history</h2>
       </div>
-      <div class="k-personal"><p class="k-empty">Saved chapters and reading history appear here.</p></div>
+      <div class="k-personal"><p class="k-empty">Saved posts and reading history appear here.</p></div>
     </section>
     <!-- Knowledge ecosystem grid -->
     <section class="cg-section cg-reveal" id="books">
@@ -264,7 +261,7 @@
     <section class="cg-section cg-reveal">
       <div class="cg-next-card">
         <h3>Learn AI like a Product Leader</h3>
-        <p>Start Module 01 — attention intuition, tokens, and the foundations behind every LLM product decision.</p>
+        <p>Start with Part 1: attention intuition, tokens, and the foundations behind every LLM product decision.</p>
         <a class="cg-btn primary" href="/blog/ai-learning/">Explore AI Learning</a>
       </div>
     </section>

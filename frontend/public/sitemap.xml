@@ -25,12 +25,6 @@
     <ns0:priority>0.9</ns0:priority>
   </ns0:url>
   <ns0:url>
-    <ns0:loc>https://samadhanmishra.com/blog/ai-learning/foundations-of-modern-ai-systems/</ns0:loc>
-    <ns0:lastmod>2026-05-21</ns0:lastmod>
-    <ns0:changefreq>monthly</ns0:changefreq>
-    <ns0:priority>0.8</ns0:priority>
-  </ns0:url>
-  <ns0:url>
     <ns0:loc>https://samadhanmishra.com/blog/ai-learning/foundations-of-modern-ai-systems/illustrated-transformer-attention-intuition/</ns0:loc>
     <ns0:lastmod>2026-05-21</ns0:lastmod>
     <ns0:changefreq>monthly</ns0:changefreq>
@@ -92,12 +86,6 @@
   </ns0:url>
   <ns0:url>
     <ns0:loc>https://samadhanmishra.com/blog/ai-learning/foundations-of-modern-ai-systems/hallucinations-knowledge-cutoffs-and-model-limitations-the-pm-version/</ns0:loc>
-    <ns0:lastmod>2026-05-21</ns0:lastmod>
-    <ns0:changefreq>monthly</ns0:changefreq>
-    <ns0:priority>0.8</ns0:priority>
-  </ns0:url>
-  <ns0:url>
-    <ns0:loc>https://samadhanmishra.com/blog/ai-learning/model-landscape-capabilities-economics/</ns0:loc>
     <ns0:lastmod>2026-05-21</ns0:lastmod>
     <ns0:changefreq>monthly</ns0:changefreq>
     <ns0:priority>0.8</ns0:priority>

@@ -1,20 +1,6 @@
 import { test, expect } from "@playwright/test";
 
 const CH3 = "/blog/ai-learning/foundations-of-modern-ai-systems/tokens-and-context-windows-the-pm-version/";
-const MEMO = "/blog/ai-learning/model-landscape-capabilities-economics/the-model-selection-memo-the-pm-version/";
-
-test("13 mobile curriculum drawer: open, pick another chapter, drawer closes", async ({ page }) => {
-  await page.goto(CH3);
-  const btn = page.getByRole("button", { name: "☰ Curriculum" });
-  await btn.click();
-  const drawer = page.getByRole("dialog", { name: "Curriculum" });
-  await expect(drawer).toBeVisible();
-  await expect(drawer.locator('.k-ch[aria-current="page"]')).toBeInViewport();
-  await drawer.locator('button[data-mod="model-landscape-capabilities-economics"]').click();
-  await drawer.locator(`a[href="${MEMO}"]`).click();
-  await expect(page).toHaveURL(MEMO);
-  await expect(page.getByRole("dialog")).toBeHidden();
-});
 
 test("14 mobile on-this-page drawer: heading visible below sticky bars", async ({ page }) => {
   await page.goto(CH3);

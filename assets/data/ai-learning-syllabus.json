@@ -56,67 +56,114 @@
           "number": "01",
           "title": "Understanding Attention Intuition from \"The Illustrated Transformer\"",
           "slug": "illustrated-transformer-attention-intuition",
-          "status": "Active"
+          "status": "Active",
+          "tags": [
+            "LLM Mechanics"
+          ]
         },
         {
           "number": "02",
           "title": "From Transformers to LLMs — The PM Version",
           "slug": "from-transformers-to-llms-the-pm-version",
-          "status": "Active"
+          "status": "Active",
+          "tags": [
+            "LLM Mechanics",
+            "Tokens & Context"
+          ]
         },
         {
           "number": "03",
           "title": "Tokens and Context Windows — The PM Version",
           "slug": "tokens-and-context-windows-the-pm-version",
-          "status": "Active"
+          "status": "Active",
+          "tags": [
+            "Tokens & Context"
+          ]
         },
         {
           "number": "04",
           "title": "AI Safety, RLHF, and Constitutional AI — The PM Version",
           "slug": "ai-safety-rlhf-and-constitutional-ai-the-pm-version",
-          "status": "Active"
+          "status": "Active",
+          "tags": [
+            "AI Safety & Alignment"
+          ]
         },
         {
           "number": "05",
           "title": "InstructGPT and RLHF — The PM Version",
           "slug": "instructgpt-and-rlhf-the-pm-version",
-          "status": "Active"
+          "status": "Active",
+          "tags": [
+            "AI Safety & Alignment",
+            "Prompting",
+            "Fine-tuning"
+          ]
         },
         {
           "number": "06",
           "title": "Fine-Tuning vs Prompting — The PM Version",
           "slug": "fine-tuning-vs-prompting-the-pm-version",
-          "status": "Active"
+          "status": "Active",
+          "tags": [
+            "Prompting",
+            "Fine-tuning",
+            "RAG"
+          ]
         },
         {
           "number": "07",
           "title": "Temperature, Top-p, and Sampling — The PM Version",
           "slug": "temperature-top-p-and-sampling-the-pm-version",
-          "status": "Active"
+          "status": "Active",
+          "tags": [
+            "LLM Mechanics",
+            "Prompting"
+          ]
         },
         {
           "number": "08",
           "title": "Why LLMs Hallucinate — The PM Version",
           "slug": "why-llms-hallucinate-the-pm-version",
-          "status": "Active"
+          "status": "Active",
+          "tags": [
+            "LLM Mechanics",
+            "Hallucinations",
+            "RAG"
+          ]
         },
         {
           "number": "09",
           "title": "Long Context Window Tradeoffs — The PM Version",
           "slug": "long-context-window-tradeoffs-the-pm-version",
-          "status": "Active"
+          "status": "Active",
+          "tags": [
+            "LLM Mechanics",
+            "Tokens & Context",
+            "Prompting",
+            "RAG",
+            "Agents"
+          ]
         },
         {
           "number": "10",
           "title": "Pre-training vs Fine-tuning vs RLHF — The PM Version",
           "slug": "pre-training-vs-fine-tuning-vs-rlhf-the-pm-version",
-          "status": "Active"
+          "status": "Active",
+          "tags": [
+            "LLM Mechanics",
+            "AI Safety & Alignment",
+            "Fine-tuning"
+          ]
         },
         {
           "number": "11",
           "title": "Hallucinations, Knowledge Cutoffs, and Model Limitations — The PM Version",
           "slug": "hallucinations-knowledge-cutoffs-and-model-limitations-the-pm-version",
-          "status": "Active"
+          "status": "Active",
+          "tags": [
+            "Hallucinations"
+          ]
         }
       ]
     },
@@ -161,37 +208,57 @@
           "number": "01",
           "title": "Model Families and the Competitive Landscape — The PM Version",
           "slug": "model-families-and-the-competitive-landscape-the-pm-version",
-          "status": "Active"
+          "status": "Active",
+          "tags": [
+            "Model Selection"
+          ]
         },
         {
           "number": "02",
           "title": "Choosing Between GPT, Claude, Gemini, and Llama — The PM Version",
           "slug": "choosing-between-gpt-claude-gemini-and-llama-the-pm-version",
-          "status": "Active"
+          "status": "Active",
+          "tags": [
+            "Model Selection"
+          ]
         },
         {
           "number": "03",
           "title": "Multimodal AI: Vision, Audio, Code, and Documents — The PM Version",
           "slug": "multimodal-ai-vision-audio-code-and-documents-the-pm-version",
-          "status": "Active"
+          "status": "Active",
+          "tags": [
+            "Multimodal"
+          ]
         },
         {
           "number": "04",
           "title": "Benchmarks: What PMs Should and Shouldn't Trust — The PM Version",
           "slug": "benchmarks-what-pms-should-and-shouldnt-trust-the-pm-version",
-          "status": "Active"
+          "status": "Active",
+          "tags": [
+            "Evaluation & Benchmarks"
+          ]
         },
         {
           "number": "05",
           "title": "Cost per Token, Latency, and Model Tier Tradeoffs — The PM Version",
           "slug": "cost-per-token-latency-and-model-tier-tradeoffs-the-pm-version",
-          "status": "Active"
+          "status": "Active",
+          "tags": [
+            "Tokens & Context",
+            "Model Selection",
+            "AI Economics"
+          ]
         },
         {
           "number": "06",
           "title": "The Model Selection Memo — The PM Version",
           "slug": "the-model-selection-memo-the-pm-version",
-          "status": "Active"
+          "status": "Active",
+          "tags": [
+            "Model Selection"
+          ]
         }
       ]
     },
