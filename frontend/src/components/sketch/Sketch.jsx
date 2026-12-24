@@ -88,16 +88,37 @@ export function Note({ x, y, children, size = 22, rotate = 0, delay = 0, hl = fa
 
 const STAR_BODY = "M50 12C52 38 60 47 88 50C60 53 52 62 50 90C48 62 40 53 12 50C40 47 48 38 50 12Z";
 
-/** Four-point sparkle with little motion dashes. */
-export function Star({ className = "w-10 h-10", delay = 0, twinkle = true, eager = false }) {
+/**
+ * Sparkle that emerges from a dot: a yellow point pops in, the star bursts out of it
+ * with a soft glow, the motion dashes flick out, then it twinkles and re-shines now and then.
+ * Choreography lives in sketch.css (.sk-star*); `delay` shifts the whole sequence.
+ */
+function StarMark({ delay = 0, w = 2.4 }) {
+  const glowId = `skg${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  return (
+    <g className="sk-star" style={{ "--d": `${delay}s` }}>
+      <defs>
+        <radialGradient id={glowId}>
+          <stop offset="0" style={{ stopColor: "rgb(var(--sk-hl))", stopOpacity: 0.9 }} />
+          <stop offset="1" style={{ stopColor: "rgb(var(--sk-hl))", stopOpacity: 0 }} />
+        </radialGradient>
+      </defs>
+      <circle className="sk-star-glow" cx="50" cy="50" r="46" style={{ fill: `url(#${glowId})` }} />
+      <circle className="sk-star-dot" cx="50" cy="50" r="5" style={{ fill: HL }} />
+      <path className="sk-star-body" d={STAR_BODY} strokeWidth={w} style={{ stroke: HL }} />
+      <g className="sk-star-rays" strokeWidth={w} style={{ stroke: HL }}>
+        <path d="M84 14L92 7" />
+        <path d="M96 34L100 33" />
+        <path d="M7 86L14 80" />
+      </g>
+    </g>
+  );
+}
+
+export function Star({ className = "w-10 h-10", delay = 0, eager = false }) {
   return (
     <Draw viewBox="0 0 100 100" className={className} eager={eager}>
-      <g className={twinkle ? "sk-twinkle" : undefined}>
-        <P d={STAR_BODY} hl w={2.4} delay={delay} dur={0.7} />
-      </g>
-      <P d="M84 14L92 7" hl w={2.4} delay={delay + 0.55} dur={0.2} />
-      <P d="M96 34L100 33" hl w={2.4} delay={delay + 0.6} dur={0.15} />
-      <P d="M7 86L14 80" hl w={2.4} delay={delay + 0.65} dur={0.2} />
+      <StarMark delay={delay} />
     </Draw>
   );
 }
@@ -105,9 +126,7 @@ export function Star({ className = "w-10 h-10", delay = 0, twinkle = true, eager
 export function StarPath({ x, y, s = 1, delay = 0, w = 2.4 }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s}) translate(-50 -50)`}>
-      <g className="sk-twinkle">
-        <P d={STAR_BODY} hl w={w} delay={delay} dur={0.7} />
-      </g>
+      <StarMark delay={delay} w={w} />
     </g>
   );
 }

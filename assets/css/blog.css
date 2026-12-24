@@ -30,7 +30,7 @@
   mask-image: linear-gradient(to bottom, black 0%, transparent 85%);
 }
 
-.blog-page > *:not(.mesh-bg):not(.animated-grid):not(.scroll-progress):not(.back-to-top) {
+.blog-page > *:not(.mesh-bg):not(.animated-grid):not(.scroll-progress):not(.back-to-top):not(.sk-boat) {
   position: relative;
   z-index: 1;
 }
@@ -1412,7 +1412,7 @@ button:focus-visible {
   display: none !important;
 }
 
-.cg-blog-theme > *:not(.cg-mesh-bg):not(.cg-grid-bg):not(.cg-orb):not(.cg-progress-bar):not(.cg-back-to-top):not(.animated-dot-field):not(.site-nav) {
+.cg-blog-theme > *:not(.cg-mesh-bg):not(.cg-grid-bg):not(.cg-orb):not(.cg-progress-bar):not(.cg-back-to-top):not(.animated-dot-field):not(.site-nav):not(.sk-boat) {
   position: relative;
   z-index: 1;
 }

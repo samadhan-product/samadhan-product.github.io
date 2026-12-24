@@ -99,12 +99,17 @@
   var root = document.documentElement;
   root.classList.add("sk-js");
 
+  var HL = "stroke:rgb(var(--sk-hl-ink))";
   var STAR =
     '<svg class="sk-svg sk-draw sk-h1-star" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
-    '<g class="sk-twinkle"><path class="sk-p" pathLength="1" style="stroke:rgb(var(--sk-hl-ink));--d:.5s;--dur:.7s" stroke-width="5" d="M50 12C52 38 60 47 88 50C60 53 52 62 50 90C48 62 40 53 12 50C40 47 48 38 50 12Z"/></g>' +
-    '<path class="sk-p" pathLength="1" style="stroke:rgb(var(--sk-hl-ink));--d:1.05s;--dur:.2s" stroke-width="5" d="M84 14L92 7"/>' +
-    '<path class="sk-p" pathLength="1" style="stroke:rgb(var(--sk-hl-ink));--d:1.15s;--dur:.2s" stroke-width="5" d="M7 86L14 80"/>' +
-    "</svg>";
+    '<g class="sk-star" style="--d:.5s">' +
+    '<defs><radialGradient id="sk-h1-glow"><stop offset="0" style="stop-color:rgb(var(--sk-hl));stop-opacity:.9"/>' +
+    '<stop offset="1" style="stop-color:rgb(var(--sk-hl));stop-opacity:0"/></radialGradient></defs>' +
+    '<circle class="sk-star-glow" cx="50" cy="50" r="46" style="fill:url(#sk-h1-glow)"/>' +
+    '<circle class="sk-star-dot" cx="50" cy="50" r="5" style="fill:rgb(var(--sk-hl-ink))"/>' +
+    '<path class="sk-star-body" stroke-width="5" style="' + HL + '" d="M50 12C52 38 60 47 88 50C60 53 52 62 50 90C48 62 40 53 12 50C40 47 48 38 50 12Z"/>' +
+    '<g class="sk-star-rays" stroke-width="5" style="' + HL + '"><path d="M84 14L92 7"/><path d="M96 34L100 33"/><path d="M7 86L14 80"/></g>' +
+    "</g></svg>";
 
   function markHeading(h1) {
     if (!h1 || h1.dataset.skMarked) return;
@@ -156,8 +161,16 @@
     meta.insertBefore(a, meta.firstChild);
   }
 
+  function addBoat() {
+    if (document.querySelector('script[src="/assets/js/boat.js"]')) return;
+    var s = document.createElement("script");
+    s.src = "/assets/js/boat.js";
+    document.body.appendChild(s);
+  }
+
   function init() {
     addLinkedIn();
+    addBoat();
     markHeading(document.querySelector("main h1, .cg-main h1, h1:not(.site-nav h1)"));
     observe();
   }
