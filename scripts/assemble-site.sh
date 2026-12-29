@@ -14,6 +14,12 @@ for path in blog portfolio assets ai-learning posts \
   fi
 done
 
+# Vercel Web Analytics. The script only exists on Vercel, so GitHub Pages builds skip it.
+if [ -n "${VERCEL:-}" ]; then
+  find frontend/build -name '*.html' -exec sed -i \
+    '0,/<\/head>/s||<script defer src="/_vercel/insights/script.js"></script>\n</head>|' {} +
+fi
+
 test -f frontend/build/index.html
 test -f frontend/build/404.html
 test -f frontend/build/sitemap.xml
