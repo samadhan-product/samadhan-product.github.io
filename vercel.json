@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --prefix frontend",
+  "buildCommand": "npm run build --prefix frontend && bash scripts/assemble-site.sh",
+  "outputDirectory": "frontend/build",
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/ai-learning/", "destination": "/blog/ai-learning/", "permanent": true },
+    { "source": "/ai-learning/transformer-architecture-pm-version/", "destination": "/blog/ai-learning/", "permanent": true },
+    { "source": "/ai-learning/transformer-architecture-pm-version/illustrated-transformer-attention-intuition/", "destination": "/blog/ai-learning/foundations-of-modern-ai-systems/illustrated-transformer-attention-intuition/", "permanent": true },
+    { "source": "/blog/ai-learning/foundations-of-modern-ai-systems/", "destination": "/blog/ai-learning/", "permanent": true },
+    { "source": "/blog/ai-learning/model-landscape-capabilities-economics/", "destination": "/blog/ai-learning/", "permanent": true },
+    { "source": "/blog/ai-learning/transformer-architecture-pm-version/", "destination": "/blog/ai-learning/", "permanent": true },
+    { "source": "/blog/ai-learning/transformer-architecture-pm-version/illustrated-transformer-attention-intuition/", "destination": "/blog/ai-learning/foundations-of-modern-ai-systems/illustrated-transformer-attention-intuition/", "permanent": true },
+    { "source": "/posts/transformer-explained/", "destination": "/blog/ai-learning/foundations-of-modern-ai-systems/illustrated-transformer-attention-intuition/", "permanent": true },
+    { "source": "/case-studies/ai-school-hub/", "destination": "/case-studies/ai-learning-platform-for-schools/", "permanent": true },
+    { "source": "/case-studies/enigma-cognitive-engine/", "destination": "/case-studies/ai-powered-cognitive-decision-engine/", "permanent": true },
+    { "source": "/case-studies/product-hero-ai-product-practice/", "destination": "/case-studies/ai-product-practice-operating-model/", "permanent": true }
+  ]
+}
